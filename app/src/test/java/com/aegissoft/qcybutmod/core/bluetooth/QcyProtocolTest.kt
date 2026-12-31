@@ -57,7 +57,7 @@ class QcyProtocolTest {
 
     @Test
     fun phoneListResponseCountZeroClears() {
-        // payload[0]=0 (kayıt sayısı) → açık boş yanıt
+        // A zero record count represents an explicit empty response.
         val r = QcyProtocol.parsePhoneListResponse(byteArrayOf(0))
         assertTrue(r != null && r.isEmpty())
     }
@@ -73,7 +73,7 @@ class QcyProtocolTest {
 
     @Test
     fun phoneListResponseOneRecordParses() {
-        // gerçek tek kayıt (parsePairPhoneList düzeni): [count=1, len, status=2, mac×6, 'T','e','s','t',0]
+        // One record: count, length, status, six MAC bytes, name, and null terminator.
         val name = "Test".toByteArray(); val len = (1 + 6 + name.size + 1).toByte()
         val p = byteArrayOf(1, len, 2, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66) + name + 0
         val r = QcyProtocol.parsePhoneListResponse(p)

@@ -1,8 +1,8 @@
 package com.aegissoft.qcybutmod.core.bluetooth
 
 /**
- * Saf karar fonksiyonu: bonded QCY cihazına otomatik bağlanılmalı mı?
- * Cihaza özgü 10 s rate-limit uygular; UI/BLE katmanından bağımsızdır (JVM test edilebilir).
+ * Decides whether to auto-connect to a bonded QCY device.
+ * Applies a per-device ten-second rate limit without depending on Android or BLE.
  */
 object AutoConnectDecision {
     const val RATE_LIMIT_MS = 10_000L
@@ -22,10 +22,10 @@ object AutoConnectDecision {
     }
 
     /**
-     * Gözlemlenen çift: 84:AC:60:E2:6B:32 (BR/EDR) ↔ C4:AC:60:E2:6B:33 (LE).
-     * Wuqi TWS çift adres kullanır: ilk bayt XOR 0x40, son bayt XOR 0x01.
-     * shortcut: tek örnekle türetilen desen — yanlış adresten GATT bağlanamaz,
-     * mevcut klasik-MAC/scan yedeklerine güvenli şekilde düşer.
+     * Observed paired addresses on a Wuqi device use different first and last bytes.
+     * XOR the first byte with 0x40 and the last byte with 0x01.
+     * This pattern is inferred from observed hardware and may not apply to every model.
+     * A failed attempt falls back to the existing classic address or scan path.
      */
     fun deriveLeAddress(classicMac: String): String? {
         val parts = classicMac.split(":")

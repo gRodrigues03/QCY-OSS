@@ -59,7 +59,7 @@ data class QcyDeviceState(
     val keyMappings: Map<Int, Int> = emptyMap(),
     val eqPresetId: String = "flat",
     val eqGains: List<Float> = List(10) { 0f },
-    // Manuel model seçimi değişince UI yetenek önbelleklerini tazelemek için (StateFlow eşitlik atlamasın diye)
+    // Increment when the model override changes so the UI reloads capability data.
     val modelUiVersion: Int = 0
 )
 

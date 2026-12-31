@@ -32,7 +32,7 @@ class AutoConnectDecisionTest {
     }
 
     @Test fun deriveLeAddressMatchesObservedPair() {
-        // Gözlemlenen çift: MeloBuds Pro BR/EDR 84:…:32 ↔ LE C4:…:33
+        // Observed address pair on MeloBuds Pro. The first and last bytes differ.
         assertEquals("C4:AC:60:E2:6B:33", AutoConnectDecision.deriveLeAddress("84:AC:60:E2:6B:32"))
     }
 

@@ -62,7 +62,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            // BT-required izinler: bunlar olmadan bağlantı kurulamaz
+            // Bluetooth connection prerequisites
             val btPermissions = remember {
                 val list = mutableListOf<String>()
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

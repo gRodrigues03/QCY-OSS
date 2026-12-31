@@ -20,7 +20,7 @@ class FitTestAnalyzerTest {
     }
 
     @Test fun decodeWavSkipsHeader() {
-        // 44-byte RIFF/WAVE header + 'data' + 4 örnek (0x0100, 0x0200) → 2 short
+        // 44-byte RIFF/WAVE header followed by two 16-bit samples (0x0100 and 0x0200).
         val wav = buildMinimalWav(byteArrayOf(0x00, 0x01, 0x00, 0x02))
         assertArrayEquals(shortArrayOf(256, 512), FitTestAnalyzer.decodeWavPcm16(wav))
     }

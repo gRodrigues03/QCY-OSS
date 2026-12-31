@@ -2,7 +2,7 @@ package com.aegissoft.qcybutmod.core.bluetooth
 
 import com.aegissoft.qcybutmod.core.models.QcyDeviceState
 
-/** Kulaklık bağlı değilken özellik çağrılarını merkezi olarak engeller. */
+/** Centralizes the connection check for hardware actions. */
 object FeatureGate {
 
     sealed interface GateResult {

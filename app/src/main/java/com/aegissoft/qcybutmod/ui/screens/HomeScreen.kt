@@ -83,11 +83,6 @@ fun HomeScreen(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
                 )
-//                Text(
-//                    text = stringResource(R.string.app_edition),
-//                    color = theme.surfaces.secondaryText,
-//                    fontSize = 11.sp
-//                )
             }
 
             Row(
@@ -148,7 +143,7 @@ fun HomeScreen(
         val isOfficialInstalled = remember { bleManager.isOfficialQcyAppInstalled() }
         var showOfficialNotice by remember { mutableStateOf(false) }
 
-        // Tablet/dar ekran: >600dp genişlikte içerik 780dp ile ortalanır
+        // Center the content at a maximum width of 780 dp when the window exceeds 600 dp.
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val wide = maxWidth > 600.dp
             val bottomInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues()
@@ -463,7 +458,7 @@ fun HomeScreen(
                 }
             }
 
-            // ANC Master Control Section — model desteklemiyorsa gizlemek yerine görünür + kapalı neden göster
+            // Show why ANC is unavailable on unsupported models.
             item {
                 AegisCard(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -796,7 +791,7 @@ fun HomeScreen(
                 }
             }
 
-            // Navigation Menu Cards with Premium Vector Icons (>600dp: 2 sütun, dar: tek sütun)
+            // Use two columns above 600 dp and one column on narrower screens.
             item {
                 val navContent: @Composable (Modifier) -> Unit = { m ->
                     NavCard(

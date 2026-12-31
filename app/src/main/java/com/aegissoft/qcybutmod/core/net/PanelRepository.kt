@@ -11,9 +11,9 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 
 /**
- * Resmi QCY panel JSON'unun (findControlPanels) firmware sürümüne göre
- * takibi ve dosya tabanlı önbelleklenmesi. Dosya adı saf mantıktır (birim
- * testinden çağrılabilir); ağ ve dosya tarafı [init] sonrası çalışır.
+ * Downloads QCY panel metadata by firmware version and caches it on disk.
+ * The cache filename can be tested independently.
+ * Network and file access are available after [init].
  */
 object PanelRepository {
 
@@ -42,9 +42,9 @@ object PanelRepository {
     }
 
     /**
-     * "panel_19786_v1.2.3.json". Düz sürümler noktalarıyla okunur kalır;
-     * geçersiz karakter ([^a-zA-Z0-9._]) içeren fw tamamen sadeleştirilir
-     * (her harf-dışı karakter → '_'), böylece dosya adı her koşulda güvenli olur.
+     * A typical filename is "panel_19786_v1.2.3.json".
+     * Version strings preserve letters, numbers, periods, and underscores.
+     * Other characters are replaced with underscores.
      */
     fun panelFileName(vendorId: Int, firmwareVersion: String): String {
         val safeFw = if (Regex("[^a-zA-Z0-9._]").containsMatchIn(firmwareVersion)) {
@@ -55,7 +55,7 @@ object PanelRepository {
         return "panel_${vendorId}_$safeFw.json"
     }
 
-    /** Önbellekte panel dosyası var mı (boş dosya "yok" sayılır). */
+    /** Returns true when a nonempty panel file is cached. */
     fun isCached(vendorId: Int, fw: String): Boolean {
         val dir = baseDir ?: return false
         val file = File(File(dir, "panels"), panelFileName(vendorId, fw))
@@ -63,10 +63,10 @@ object PanelRepository {
     }
 
     /**
-     * Dosya önbellekte varsa Ok döner ve ağ isteği yapmaz; yoksa resmi
-     * API'ye FormBody POST atıp gövdeyi filesDir/panels/<name> yazar.
-     * 2xx + boş olmayan gövde → Ok, aksi → Error. Bloklayıcı çağrılır
-     * (IO coroutine'i içinden), sonuç hem [status] hem [onDone] ile bildirilir.
+     * Returns Ok on a cache hit and skips the network request.
+     * Otherwise, sends a form POST and saves the response under filesDir/panels.
+     * A successful HTTP response with a nonempty body is required.
+     * Call this blocking operation from an IO coroutine. The result updates [status] and calls [onDone].
      */
     fun ensureCached(vendorId: Int, modelId: Int, fw: String, onDone: (Status) -> Unit) {
         val dir = baseDir

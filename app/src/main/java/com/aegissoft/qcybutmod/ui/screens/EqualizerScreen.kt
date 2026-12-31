@@ -117,7 +117,7 @@ fun EqualizerScreen(
             InteractiveEqGraph(bands = activeBands)
         }
 
-        // Channel Mode Switcher (Stereo Linked vs Sol vs Sağ)
+        // Select linked stereo, left, or right.
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
@@ -209,7 +209,7 @@ fun EqualizerScreen(
             }
         }
 
-        // shortcut: başlık capabilities.eqBands'ten gelir; slider bankası protokolün 10 bant sabitinde kalır, frekans listesi capabilities'ten üretilince eşitle
+        // The heading uses the model's EQ band count. The sliders use the protocol's ten fixed frequencies.
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(

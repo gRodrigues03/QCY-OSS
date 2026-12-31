@@ -22,13 +22,13 @@ class ActionMemoryTest {
         repeat(25) { index ->
             history = ActionMemory.appendCapped(
                 history,
-                snapshot(feature = "işlemin_$index", attemptedAt = index.toLong())
+                snapshot(feature = "action_$index", attemptedAt = index.toLong())
             )
         }
         assertEquals(20, history.size)
         // newest (index 24) must be first, oldest retained index is 5
-        assertEquals("işlemin_24", history.first().feature)
-        assertEquals("işlemin_5", history.last().feature)
+        assertEquals("action_24", history.first().feature)
+        assertEquals("action_5", history.last().feature)
         // retained timestamps must stay strictly descending
         assertTrue(
             history.zipWithNext().all { (a, b) -> a.attemptedAt > b.attemptedAt }
@@ -38,8 +38,8 @@ class ActionMemoryTest {
     @Test
     fun parseHistoryRoundtripPreservesTwoItemOrderAndValues() {
         val original = listOf(
-            snapshot(feature = "ANC modu", attemptedAt = 42_000L, success = true),
-            snapshot(feature = "Oyun modu", attemptedAt = 10_000L, success = false)
+            snapshot(feature = "ANC mode", attemptedAt = 42_000L, success = true),
+            snapshot(feature = "Game mode", attemptedAt = 10_000L, success = false)
         )
         val parsed = ActionMemory.parseHistory(Gson().toJson(original))
         assertEquals(2, parsed.size)

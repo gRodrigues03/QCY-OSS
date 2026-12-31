@@ -35,8 +35,8 @@ class QcyBackgroundService : Service() {
                     context.startService(intent)
                 }
             } catch (e: Exception) {
-                // Android 14+ connectedDevice FGS için uygun izin yoksa fırlatır;
-                // bildirimsiz devam et, asla çökme.
+                // Android 14 and later can reject connected-device foreground services if permissions are missing.
+                // Continue without the notification in that case.
                 Log.w(TAG, "Could not launch foreground service", e)
             }
         }
@@ -65,7 +65,7 @@ class QcyBackgroundService : Service() {
             try {
                 startForeground(NOTIFICATION_ID, initialNotif, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
             } catch (e: Exception) {
-                // Android 14+ izin yoksa fırlatır; servis arka planda bildirimsiz devam etsin, çökme yok.
+                // Continue without a foreground notification if Android rejects the start.
                 Log.w(TAG, "startForeground failed", e)
             }
         } else {

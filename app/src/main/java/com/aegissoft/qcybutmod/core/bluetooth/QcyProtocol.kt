@@ -471,15 +471,15 @@ object QcyProtocol {
     }
 
     /**
-     * 0x4D telefon listesi yanıtını state güncelleme kuralıyla ayrıştırır:
-     * null = yanıt yok/geçersiz → state KORU; payload[0] (kayıt sayısı) == 0 →
-     * açık boş yanıt → listeyi TEMİZLE; dolu kayıt → liste.
+     * Parses the 0x4D paired-phone response for state updates.
+     * Null indicates a missing or invalid response and preserves the current list.
+     * A zero record count clears the list; otherwise, use the parsed entries.
      */
     fun parsePhoneListResponse(payload: ByteArray): List<ConnectedPhone>? {
         if (payload.isEmpty()) return null
         val parsed = parsePairPhoneList(payload)
         if (parsed.isNotEmpty()) return parsed
-        // Boş parselenen yanıtta sayaç başlığı 0 değilse bozuk/eksik yanıt sayılır (state koru)
+        // An empty parse with a nonzero record count indicates a malformed or incomplete response.
         return if (payload[0] == 0.toByte()) emptyList() else null
     }
 

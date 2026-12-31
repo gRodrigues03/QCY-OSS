@@ -133,15 +133,15 @@ class BatteryTrackerTest {
     @Test
     fun testCaseLevelSurvivesZeroGattCaseByte() {
         tracker.onGattRaw(byteArrayOf(0x23, 0x45, 0x64))       // case 100 biliniyor
-        val updated = tracker.onGattRaw(byteArrayOf(0x23, 0x45, 0x00)) // 0x00 = bilinmiyor → eski hatada SİLME, artık koru
+        val updated = tracker.onGattRaw(byteArrayOf(0x23, 0x45, 0x00)) // Unknown case values preserve the previous level.
         assertEquals(100, updated.caseLevel)
     }
 
     @Test
     fun testChargingBitKeptWhenLevelInvalid() {
         val batt = tracker.onGattRaw(byteArrayOf(0x80.toByte(), 0x45, 0x00))
-        assertEquals(-1, batt.leftLevel)       // lvl 0 → geçersiz
-        assertTrue(batt.isLeftCharging)        // şarj biti korunur
+        assertEquals(-1, batt.leftLevel) // Zero is unavailable in this frame.
+        assertTrue(batt.isLeftCharging) // Retain the charging bit.
     }
 
     @Test
@@ -159,7 +159,7 @@ class BatteryTrackerTest {
     @Test
     fun testCaseSurvives1ByteGattPayload() {
         tracker.onGattRaw(byteArrayOf(0x23, 0x45, 0x64)) // case = 100%
-        tracker.onGattRaw(byteArrayOf(0x80.toByte()))     // 1-byte frame: case hakkında bilgi taşımaz
+        tracker.onGattRaw(byteArrayOf(0x80.toByte())) // A one-byte frame carries no case data.
         assertEquals(100, tracker.currentBattery.caseLevel)
     }
 }

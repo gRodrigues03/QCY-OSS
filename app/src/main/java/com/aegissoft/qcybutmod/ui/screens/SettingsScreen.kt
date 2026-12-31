@@ -302,7 +302,7 @@ fun SettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Visible Current Device Name Card + Explicit "Adlandır" Button
+                // Current device name and rename action
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = theme.surfaces.surfaceVariant,
@@ -362,7 +362,7 @@ fun SettingsScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                // Manuel model seçimi: otomatik algılama / genel QCY / ürün listesi
+                // Model picker with automatic detection, generic QCY, and catalog entries
                 Surface(
                     shape = RoundedCornerShape(12.dp),
                     color = theme.surfaces.surfaceVariant,
@@ -634,7 +634,7 @@ fun SettingsScreen(
             }
         }
 
-        // Panel JSON durum satırı (firmware delta takibi — Task 11)
+        // Show the cached panel and firmware version.
         item {
             val panelStatusText = when (val s = panelStatus) {
                 is PanelRepository.Status.Idle -> "—"
@@ -651,7 +651,7 @@ fun SettingsScreen(
             }
         }
 
-        // Log Yönetimi (Forensic Debug Logs)
+        // Diagnostic logs
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -740,7 +740,7 @@ fun SettingsScreen(
             }
         }
 
-        // Son Hareketler (Action Memory)
+        // Recent actions
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Row(
@@ -853,7 +853,7 @@ fun SettingsScreen(
             }
         }
 
-        // About & aegisSoft Signature
+        // About
         item {
             AegisCard(
                 modifier = Modifier.fillMaxWidth(),

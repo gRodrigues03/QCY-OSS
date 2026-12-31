@@ -24,8 +24,8 @@ data class SyncInfo(
 )
 
 /**
- * Son 20 hareket + son senkron bilgisini hafızada (StateFlow) ve diske (action_history.json + qcy_state prefs) tutar.
- * Tüm disk yazmaları best-effort; başarısız olsa bile uygulama akışı etkilenmez.
+ * Keeps the last 20 actions and the latest synchronization state in memory and on disk.
+ * Disk writes are best-effort to keep hardware actions independent of storage.
  */
 class ActionMemory(private val context: Context) {
 
@@ -39,7 +39,7 @@ class ActionMemory(private val context: Context) {
         const val HISTORY_LIMIT = 20
         private val gson = Gson()
 
-        /** JVM testleri için saf JSON/sınır mantığı. */
+        /** Parses saved history for restoration and JVM tests. */
         fun parseHistory(json: String?): List<ActionSnapshot> = runCatching {
             gson.fromJson(json, Array<ActionSnapshot>::class.java)?.toList() ?: emptyList()
         }.getOrDefault(emptyList())

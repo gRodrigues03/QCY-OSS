@@ -19,7 +19,7 @@ object ProductDatabase {
     const val UNKNOWN_DEVICE_PREFIX = "QCY Device"
     private val memoryDb = HashMap<Int, ProductInfo>()
 
-    // Manuel model seçimi: null=otomatik algılama, 0=Genel QCY Aygıtı (bilinmeyen yol)
+    // Model override: null selects automatic detection; zero selects generic QCY.
     @Volatile
     var forcedVendorId: Int? = null
         private set
@@ -63,7 +63,7 @@ object ProductDatabase {
                 val category = value["category"] as? String ?: "earphones"
                 @Suppress("UNCHECKED_CAST")
                 val features = value["features"] as? Map<String, Any>
-                // Gson JSON sayılarını Double olarak parse eder
+                // Gson parses JSON numbers as Double values.
                 val modelId = (value["modelId"] as? Double)?.toInt() ?: 21020
                 memoryDb[vid] = ProductInfo(vid, title, subTitle, category, features, modelId)
             }

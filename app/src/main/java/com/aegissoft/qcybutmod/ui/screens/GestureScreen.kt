@@ -57,7 +57,7 @@ fun GestureScreen(
             GestureConfig(R.string.gesture_single_tap, 1, state.keyMappings[1] ?: GestureFunctions.NONE),
             GestureConfig(R.string.gesture_double_tap, 3, state.keyMappings[3] ?: GestureFunctions.PLAY_PAUSE),
             GestureConfig(R.string.gesture_triple_tap, 5, state.keyMappings[5] ?: GestureFunctions.VOICE_ASSISTANT),
-            // 0x2B tablosu keyId 7/8 canlı kanıtlandı; modelden bağımsız hep görünür (kullanıcı talebi)
+            // Hardware readback via 0x2B confirmed key IDs 7 and 8. Keep them visible for models with touch controls.
             GestureConfig(R.string.gesture_long_press, 7, state.keyMappings[7] ?: GestureFunctions.NONE)
         )
     }
@@ -72,7 +72,7 @@ fun GestureScreen(
     }
 
     var dialogGestureTarget by remember { mutableStateOf<GestureConfig?>(null) }
-    // Uzun basma write → 350ms readback sonrası firmware farklı değer dönerse kullanıcıya söyle
+    // Report a long-press assignment if the firmware returns a different value on readback.
     var longPressCheck by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     LaunchedEffect(longPressCheck) {
@@ -94,7 +94,7 @@ fun GestureScreen(
     }
 
     val currentList = if (selectedEarbud == 0) leftGestures else rightGestures
-    // Yetenek kapısı (H4): seçili tarafta dokunmatik sensör yoksa içerik yerine bilgi kartı
+    // Show an explanation if the selected earbud has no touch sensor.
     val sideMissingTouch = if (selectedEarbud == 0) {
         capabilities.touchSides == TouchSides.RIGHT
     } else {
@@ -141,7 +141,7 @@ fun GestureScreen(
             }
         }
 
-        // Earbud Tab (Sol vs Sağ)
+        // Left and right earbud tabs
         item {
             Row(
                 modifier = Modifier
@@ -182,7 +182,7 @@ fun GestureScreen(
             }
         }
 
-        // Gestures List — yetenek kapısı: tarafta dokunmatik sensör yoksa açıklayıcı kart
+        // Show gestures for the selected side when it has a touch sensor.
         if (sideMissingTouch) {
             item {
                 AegisCard(

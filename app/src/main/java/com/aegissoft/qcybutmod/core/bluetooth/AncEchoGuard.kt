@@ -1,15 +1,15 @@
 package com.aegissoft.qcybutmod.core.bluetooth
 
 /**
- * 0x17 ANC yankı (echo) koruması: gönderilen son komutun ham paramlarını tutar,
- * pencere içinde gelen ve farklı değer taşıyan geç/geçersiz yankıları reddeder.
+ * Tracks raw parameters for the most recent ANC command (0x17).
+ * Rejects conflicting echoes during the guard window.
  */
 class AncEchoGuard(private val windowMs: Long = 2500) {
 
     private var lastSentParams: IntArray? = null
     private var lastSentAt: Long = 0L
 
-    /** Gönderilen frame'in ham 3 paramını (mode, subScene, byte2) kaydeder. */
+    /** Records the three raw parameters: mode, subscene, and the last byte. */
     @Synchronized
     fun onSent(params: IntArray, at: Long) {
         lastSentParams = params
@@ -17,15 +17,15 @@ class AncEchoGuard(private val windowMs: Long = 2500) {
     }
 
     /**
-     * Yankı uygulanmalı mı? Pencere içindeki ve gönderilenle eşleşmeyen yankı
-     * eski/geçersizdir → false (bekleyen kayıt korunur). Eşleşen → true, bekleyen
-     * kayıt pencere dolana dek korunur. Kayıt yoksa veya pencere dışındaysa → true.
+     * Rejects echoes that conflict with a pending command during the guard window.
+     * Matching echoes are accepted and keep the pending record intact.
+     * Accepts updates when the guard window has expired or there is no pending command.
      */
     @Synchronized
     fun shouldApply(params: IntArray, at: Long): Boolean {
         val pending = lastSentParams ?: return true
         if (at - lastSentAt > windowMs) {
-            lastSentParams = null // pencere doldu, harici değişiklik serbest
+            lastSentParams = null // The guard window has expired.
             return true
         }
         if (!canonicalize(params).contentEquals(canonicalize(pending))) return false

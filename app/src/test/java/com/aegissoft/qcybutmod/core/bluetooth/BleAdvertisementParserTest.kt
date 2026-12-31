@@ -31,7 +31,7 @@ class BleAdvertisementParserTest {
 
     @Test
     fun unknownNameYieldsVendorIdZero() {
-        // eşleşmeyen isim → 19786 DEĞİL (Pro yeteneklerini miras almasın)
+        // A nonmatching name must not inherit MeloBuds Pro capabilities.
         assertEquals(0, BleAdvertisementParser.guessVendorIdFromName("My Buds"))
     }
 }

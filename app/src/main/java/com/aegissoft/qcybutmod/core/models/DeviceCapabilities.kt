@@ -14,19 +14,19 @@ data class DeviceCapabilities(
 )
 
 object CapabilityParser {
-    // shortcut: products.json yan (touch side) bilgisini içermiyor; panel JSON verisi geldiğinde güncelle
+    // The catalog lacks touch-side information. Revisit when panel metadata is available.
     private val rightTouchOnlyVendorIds = setOf(16849, 16850)
 
     fun parse(vendorId: Int, features: Map<String, Any>?, ldacSupported: Boolean): DeviceCapabilities {
         val hasAnc = if (features == null) ProductDatabase.isAncSupported(vendorId)
         else features["anc"] != null
-        // Bilinmeyen cihazda varsayılan açık (MeloBuds Pro canlı test edildi); settings VERİLDİYSE cmdid 36 aranır
+        // Default to supported for unknown models. When settings are present, check for command ID 36.
         val hasMultipoint = features == null ||
             features["settings"] == null ||
             readSettings(features).any { cmdidOf(it) == 36 }
         val hasFind = features == null || features["find_earphone"] == true
         val events = (features?.get("key_function") as? Map<*, *>)?.get("events") as? List<*>
-        // key_function yoksa bilinmiyor → göster (MeloBuds Pro 0x2B tablosu 7/8 anahtarlarını canlı kanıtladı)
+        // Treat a missing key_function list as unknown. MeloBuds Pro reported key IDs 7 and 8 via 0x2B.
         val hasLongPress = events == null || events.any { event ->
             ((event as? Map<*, *>)?.get("name") as? String)?.contains("long", ignoreCase = true) == true
         }
@@ -49,7 +49,7 @@ object CapabilityParser {
 
     private fun cmdidOf(entry: Any?): Int? = ((entry as? Map<*, *>)?.get("cmdid") as? Number)?.toInt()
 
-    // Tanınamayan model: koruyucu varsayılan — her özellik açık denenir, LDAC yalnızca bilinen listeyle
+    // Use permissive fallback capabilities for unrecognized models, with LDAC restricted to known models.
     fun unknownModel(vendorId: Int, ldacSupported: Boolean): DeviceCapabilities =
         DeviceCapabilities(
             vendorId = vendorId,

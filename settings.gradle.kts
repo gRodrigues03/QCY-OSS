@@ -14,5 +14,5 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "QCYbutMOD"
+rootProject.name = "QCY OSS"
 include(":app")

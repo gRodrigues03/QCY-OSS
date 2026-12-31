@@ -9,9 +9,9 @@ import com.aegissoft.qcybutmod.BuildConfig
 import java.io.File
 
 /**
- * Son yakalanmamış hata kaydını diske yazar ve kullanıcının paylaşmasını sağlar.
- * Kurulum hatası uygulamayı asla öldürmez: her hata yutulur ve mevcut
- * uygulama akışı olduğu gibi devam eder.
+ * Writes the latest uncaught exception to disk and lets the user share it.
+ * Failures in setup or reporting are handled locally.
+ * The existing uncaught exception handler remains in use.
  */
 object CrashReporter {
     private const val LOG_FILE = "crash_log.txt"
@@ -26,12 +26,12 @@ object CrashReporter {
                 try {
                     writeCrash(appContext, thread, throwable)
                 } catch (ignored: Exception) {
-                    // Diske yazma başarısız olursa sessiz kal — çökme akışı bozulmasın.
+                    // Preserve the existing crash flow if the write fails.
                 }
                 previous?.uncaughtException(thread, throwable)
             }
         } catch (ignored: Exception) {
-            // Handler kurulamasa bile uygulama normal çalışmaya devam eder.
+            // Continue normally if installing the handler fails.
         }
     }
 
@@ -48,7 +48,7 @@ object CrashReporter {
         }
     }
 
-    /** Hata kaydı yoksa null; varsa paylaşılabilir metin Intent'i döner. */
+    /** Builds a share intent when a crash report is available. */
     fun shareIntent(context: Context): Intent? {
         val file = lastCrashFile(context) ?: return null
         val text = try {

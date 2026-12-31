@@ -29,7 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 enum class FindPattern(val onMs: Long, val offMs: Long, val bursts: Int) {
-    CONTINUOUS(0, 0, 1),      // 0=kesintisiz açık
+    CONTINUOUS(0, 0, 1),      // Zero duration keeps the tone on.
     DOUBLE(400, 300, 2),
     TRIPLE(300, 250, 3)
 }
@@ -82,12 +82,12 @@ fun FindDeviceScreen(
     fun runPattern(pattern: FindPattern, left: Boolean, right: Boolean) {
         patternJob?.cancel()
         patternJob = null
-        // hasFind yoksa firmware paterni de yok: yalnız yerel zil aç/kapa, 0x05/0x3F gönderilmez
+        // Models without hardware find support use only the local tone.
         if (!capabilities.hasFind || pattern == FindPattern.CONTINUOUS) {
             bleManager.triggerFindBeep(left, right, sendFirmware = capabilities.hasFind)
             return
         }
-        // Kesintisiz zil yok: patern her zaman sonunda stop ile biter
+        // Timed patterns always end by stopping the tone.
         patternJob = scope.launch {
             repeat(pattern.bursts) {
                 bleManager.triggerFindBeep(left, right, sendFirmware = capabilities.hasFind)
@@ -115,7 +115,7 @@ fun FindDeviceScreen(
     fun selectPattern(newPattern: FindPattern) {
         if (newPattern == pattern) return
         pattern = newPattern
-        // Aktifken patern değişimi: eski job iptal edilir, yeni paternle hemen yeniden başlar
+        // Restart the tone job when the pattern changes during playback.
         if (isLeftBeeping || isRightBeeping) {
             runPattern(newPattern, isLeftBeeping, isRightBeeping)
         }
@@ -258,7 +258,7 @@ fun FindDeviceScreen(
 
         Spacer(modifier = Modifier.height(16.dp))
 
-        // Beep Trigger Buttons: hasFind false iken yalnız yerel zil (EarbudAudioLocator) kalır, firmware (0x05/0x3F) gönderilmez
+        // On unsupported devices, the buttons control the local tone only.
         AegisCard(modifier = Modifier.fillMaxWidth()) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
@@ -284,7 +284,7 @@ fun FindDeviceScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            // Bulma paterni seçici (firmware zil + LED) yalnızca hasFind cihazlarda görünür
+            // Show firmware tone and LED patterns when supported.
             if (capabilities.hasFind) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),

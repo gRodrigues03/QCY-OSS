@@ -42,7 +42,7 @@ class FitTestManager(
         private const val TAG = "FitTestManager"
         private const val SAMPLE_RATE = 16000
 
-        /** Bağlı değilse test başlatılamaz; JVM-test edilebilir. */
+        /** Checks whether the earbuds are connected before starting a fit test. Safe to call from JVM tests. */
         fun gateFailureFor(state: QcyDeviceState): FitTestState.Failed? =
             if (state.isConnected) null
             else FitTestState.Failed(
@@ -272,7 +272,7 @@ class FitTestManager(
         runCatching { bleManager.recordFeatureAction(context.getString(R.string.feature_fit_test), success, detail) }
     }
 
-    /** Boş/zayıf kayıt = güvenilmez sonuç (ör. SCO hiç başlamadıysa). */
+    /** Treats a missing or weak recording as inconclusive, for example when SCO never started. */
     private fun hasSignal(pcm: ShortArray): Boolean {
         if (pcm.size < 800) return false
         var nonZero = 0

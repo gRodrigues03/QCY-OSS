@@ -26,14 +26,14 @@ class CapabilityParserTest {
         assertTrue(CapabilityParser.parse(1, feats, false).hasLongPress)
     }
     @Test fun noKeyFunctionDefaultsLongPressShown() {
-        assertTrue(CapabilityParser.parse(19786, null, true).hasLongPress) // bilinmiyorsa göster (0x2B canlı kanıt)
+        assertTrue(CapabilityParser.parse(19786, null, true).hasLongPress) // Unknown capability defaults to visible.
     }
     @Test fun noMultipointSettingMeansDisabled() {
         val c = CapabilityParser.parse(1, mapOf("anc" to mapOf<Any, Any>(), "settings" to listOf(mapOf("name" to "Sleeping Mode", "cmdid" to 16))), false)
         assertFalse(c.hasMultipoint)
     }
     @Test fun missingSettingsKeyKeepsMultipointOpen() {
-        val caps = CapabilityParser.parse(32884, mapOf("anc" to Any()), false) // settings anahtarı YOK
+        val caps = CapabilityParser.parse(32884, mapOf("anc" to Any()), false) // The settings key is absent.
         assertTrue(caps.hasMultipoint)
     }
     @Test fun settingsWithoutCmdid36DisablesMultipoint() {
@@ -44,8 +44,8 @@ class CapabilityParserTest {
     @Test fun runtimeKeyMappingUnlocksLongPress() {
         val features = mapOf("key_function" to mapOf("events" to listOf(mapOf("name" to "Touch"))))
         val caps = CapabilityParser.parse(19786, features, false)
-        assertFalse(caps.hasLongPress)                                  // products.json olay listesinde "Long press" yok
-        assertTrue(caps.longPressAvailable(mapOf(7 to 4)))             // canlı 0x2B okuması 7/8 getiriyor
+        assertFalse(caps.hasLongPress) // The catalog does not list Long press.
+        assertTrue(caps.longPressAvailable(mapOf(7 to 4))) // Hardware readback confirms a long-press mapping.
         assertFalse(caps.longPressAvailable(emptyMap()))
     }
 }

@@ -26,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.roundToInt
 
 @SuppressLint("MissingPermission")
-/** Multipoint 0x4D sorgu durumu — UI'ya dürüst "yanıt bekleniyor/yok" bilgisi verir. */
+/** Reports whether the earbud's 0x4D device list is pending, available, or timed out. */
 enum class MultipointQueryStatus { IDLE, WAITING, ANSWERED, NO_RESPONSE }
 
 class BleConnectionManager private constructor(private val appContext: Context) {
@@ -62,7 +62,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
 
     fun clearActionHistory() = actionMemory.clear()
 
-    // Manuel model seçimi: yetenek katmanını değiştir + UI önbelleklerini tazele (modelUiVersion++)
+    // Refresh UI capabilities after changing the model override.
     fun applyForcedModel(forced: Int?) {
         com.aegissoft.qcybutmod.core.models.ProductDatabase.setForcedVendorId(forced, appContext)
         _deviceState.update { it.copy(modelUiVersion = it.modelUiVersion + 1) }
@@ -221,8 +221,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
     }
 
     /**
-     * API 31+ altında BLUETOOTH_CONNECT yokken profil/adapter sorguları
-     * SecurityException fırlatır (ana iş parçacığında yakalanmazsa uygulamayı çökertir).
+     * On API 31 and later, adapter and profile queries require BLUETOOTH_CONNECT.
+     * Without permission, these queries can throw SecurityException.
      */
     private fun hasBtConnectPermission(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
@@ -236,8 +236,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                 override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
                     if (profile == BluetoothProfile.A2DP) {
                         a2dpProfile = proxy as? BluetoothA2dp
-                        // Bu geri çağırma ana iş parçacığında iner; izin yokken connectedDevices
-                        // SecurityException fırlatır ve uygulamayı açılışta çökertirdi (recipient crash).
+                        // This callback runs on the main thread. Guard connectedDevices so a
+                        // missing permission does not crash the app during startup.
                         try {
                             if (!hasBtConnectPermission()) {
                                 AegisLogger.w(TAG, "Skipped A2DP status query because BLUETOOTH_CONNECT is missing")
@@ -294,7 +294,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
     private val systemBtReceiver = object : android.content.BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: android.content.Intent?) {
             intent ?: return
-            // İzin yokken BluetoothDevice.name / profil çağrıları SecurityException fırlatır — asla çökmesin
+            // BluetoothDevice.name and profile calls can throw when permission is missing.
             try {
             when (intent.action) {
                 "android.bluetooth.device.action.BATTERY_LEVEL_CHANGED" -> {
@@ -745,7 +745,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
 
     /**
      * Starts BLE scanning.
-     * IMPORTANT: When called from UI ("Yeni Cihazları Tara"), autoConnect MUST be false so it only scans and never auto-connects.
+     * The device picker's Scan for New Devices action passes autoConnect=false.
      */
     fun startScanning(autoConnect: Boolean = false) {
         val adapter = bluetoothAdapter ?: return
@@ -1191,8 +1191,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                     startScanning(autoConnect = true)
                     delay(4000)
                 } else {
-                    // Çift adresli Wuqi kulaklıklarda klasik MAC LE'ye cevap vermez (kanıtlanmıştır);
-                    // türetilen LE adresiyle bir kez daha dene, o da başarısızsa taramaya düş.
+                    // A classic address may not respond to LE on dual-address Wuqi earbuds.
+                    // Try the derived LE address once before falling back to scanning.
                     val derived = AutoConnectDecision.deriveLeAddress(classicMac)
                     if (derived != null) {
                         AegisLogger.i(TAG, "Direct LE on classic failed; trying derived LE address $derived (classic: $classicMac)")
@@ -1205,7 +1205,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                             beaconBattery = _deviceState.value.battery,
                             beaconRssi = -45
                         )
-                        // Yeni denemenin kendi watchdog'u var; alttaki sıfırlama/timeout bu turu ezmesin.
+                        // The new attempt has its own watchdog. Leave its state to that attempt.
                         return@launch
                     }
                     // Direct-on-classic attempt failed (buds LE-silent): re-arm the persistent
@@ -1336,14 +1336,14 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         }
     }
 
-    // Gönderilen 0x17 komutunun ham paramlarını tutar; pencere içinde gelen eski değerli
-    // yankıların optimistic UI state'i ezmesini engeller.
+    // Track raw 0x17 parameters so stale echoes do not overwrite the latest UI state.
+    // Apply the check only within the guard window.
     private val ancEchoGuard = AncEchoGuard()
 
-    // cmdId+gecikme bazlı doğrulama job'ları: aynı cmdId AYNI gecikmeyle yeniden planlanınca
-    // SADECE kendi job'ı iptal edilir (650ms + 3500ms multipoint doğrulamaları birlikte yaşar).
-    // Ana thread (setAnc/setGameMode/setMultipoint) ve Binder GATT thread'i (processQcyFrame)
-    // birlikte yazdığı için eşzamanlılık güvenli ConcurrentHashMap.
+    // Verification jobs are keyed by command and delay so replacing one request
+    // keeps the independent 650 ms and 3500 ms multipoint checks scheduled.
+    // A concurrent map handles updates from both the main thread and GATT callbacks.
+
     private val verifyJobs = ConcurrentHashMap<Pair<Byte, Long>, Job>()
 
     private fun scheduleStateVerification(vararg cmdIds: Byte, delayMs: Long = 650L) {
@@ -1355,8 +1355,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                 if (_deviceState.value.isConnected) {
                     sendCommand(QcyProtocol.packFrame(QcyProtocol.CMD_REQUEST_ALL_DATA, cid))
                 }
-                // job bitince kendini kaldır (recheckDelayMs time-variant key'i verifyJobs'u sınırsız büyütüyordu);
-                // self-keyed remove, yerine geçecek yeni job'ı yanlışlıkla silmez
+                // Remove completed jobs to keep the verification map bounded.
+                // Only remove this job, since another one may already use the same key.
                 coroutineContext[Job]?.let { verifyJobs.remove(key, it) }
             }
         }
@@ -1496,7 +1496,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
      * Unexpected (firmware/range) disconnect recovery: max 5 attempts, 2s apart.
      * Attempts are counted only when a reconnect is actually launched; a connect already
      * in progress (isConnecting) or a successful connect consumes none. The cap applies
-     * to the automatic path only — manual Hızlı Bağlan stays independent.
+     * to the automatic path only. Quick Connect remains independent.
      */
     private fun scheduleAutoReconnect() {
         autoReconnectJob?.cancel()
@@ -1666,8 +1666,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
             }
 
             actionMemory.markSynced(_deviceState.value.vendorId, _deviceState.value.firmwareVersion)
-            // Başarılı bağlantıda BLE adresini cache'e yaz (beacon gelmeden kurulan
-            // türetilmiş/direkt LE oturumları da dahil) — sonraki açılışlar anında bağlanır.
+            // Cache the BLE address after a successful connection, including direct
+            // and derived LE connections that completed before a beacon arrived.
             runCatching { saveBleMacMapping(_deviceState.value.classicMac, _deviceState.value.bleAddress) }
 
             // Subscribe to notifications on 0000A001 RX characteristics first, then any secondary RX characteristics
@@ -1736,7 +1736,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                         } else {
                             String(value, Charsets.UTF_8).trim().trimEnd('\u0000')
                         }
-                        // Panel delta kancası için ortak handler (handleFirmwareVersionResolved).
+                        // Forward the version to the shared firmware handler.
                         handleFirmwareVersionResolved(fwStr)
                     }
                     u.contains("0008") -> {
@@ -1816,9 +1816,9 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         }
     }
 
-    // Firmware sürümü iki yoldan gelir: GATT char 00000007 okuması ve 0x07 frame
-    // cevabı (bu firmware yalnızca okuma yolunu kullanır). Panel delta kancası tek
-    // yerde: eski sürüm değiştiyse veya panel önbellekte yoksa resmi JSON'u çeker.
+    // Firmware version can arrive via characteristic 00000007 or a 0x07 frame.
+    // Fetch panel metadata when the version changes or the cache is missing.
+
     private fun handleFirmwareVersionResolved(fwStr: String) {
         if (fwStr.isEmpty()) return
         val oldFw = _deviceState.value.firmwareVersion
@@ -1870,8 +1870,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                         _deviceState.value.ancLevel
                     }
 
-                    // Parse sonrası, state'e yazmadan önce: gönderilen komutla eşleşmeyen
-                    // (eski değerli) geç yankı optimistic UI state'i ezmesin.
+                    // Check for stale echoes before updating the optimistically displayed ANC state.
+
                     val rawParams = intArrayOf(modeId, subSceneId, rawLevel)
                     if (!ancEchoGuard.shouldApply(rawParams, System.currentTimeMillis())) {
                         AegisLogger.d(TAG, "stale ANC echo ignored: mode=$modeId, subScene=$subSceneId, rawLevel=$rawLevel")
@@ -2015,7 +2015,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
             }
             QcyProtocol.CMD_MULTIPOINT_QUERY -> {
                 mpLastRx = "RX 0x4D len=${payload.size}: ${hexDump(payload)}"
-                // null → yanıt yok/geçersiz, mevcut liste korunur; boş liste → state temizlenir
+                // Preserve the current list for an invalid response and clear it for an explicit empty list.
                 val phones = QcyProtocol.parsePhoneListResponse(payload)
                 if (phones != null) {
                     _deviceState.update { it.copy(pairedPhones = phones) }
@@ -2090,9 +2090,9 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         }
     }
 
-    /** 0x17 frame'ini göndermeden önce ham 3 paramını (mode, subScene, byte2) yankı korumasına kaydeder. */
+    /** Records the three ANC parameters in the echo guard before sending the 0x17 frame. */
     private fun sendAncCommand(frame: ByteArray) {
-        // packFrame düzeni: [0xFF, len, cmdId, paramLen, mode, subScene, byte2]
+        // Frame layout: [0xFF, len, cmdId, paramLen, mode, subScene, byte2]
         ancEchoGuard.onSent(
             intArrayOf(frame[4].toInt() and 0xFF, frame[5].toInt() and 0xFF, frame[6].toInt() and 0xFF),
             System.currentTimeMillis()
@@ -2178,14 +2178,14 @@ class BleConnectionManager private constructor(private val appContext: Context) 
 
     fun refreshMultipointDevices() {
         if (!gateFeature(appContext.getString(R.string.multipoint_paired_devices))) return
-        // Resmi app requestPhoneInfo: FE+0x24 (multipoint durumu) VE FE+0x4D (liste) birlikte sorgulanır
+        // Request both the multipoint state (FE+0x24) and paired-device list (FE+0x4D).
         val frame24 = QcyProtocol.packFrame(QcyProtocol.CMD_REQUEST_ALL_DATA, QcyProtocol.CMD_MULTIPOINT_CONTROL)
         val frame4D = QcyProtocol.packFrame(QcyProtocol.CMD_REQUEST_ALL_DATA, QcyProtocol.CMD_MULTIPOINT_QUERY)
         mpLastTx = "TX 0x24=${hexDump(frame24)} | TX 0x4D=${hexDump(frame4D)}"
         _multipointQueryStatus.value = MultipointQueryStatus.WAITING
         sendCommand(frame24)
         sendCommand(frame4D)
-        // Canlı logta cihaz 0x4D'ye tek seferde cevap vermeyebiliyor → tek retry + dürüst zaman aşımı
+        // Retry once if the device does not answer 0x4D, then report a timeout.
         coroutineScope.launch {
             delay(1200)
             if (_deviceState.value.isConnected && _multipointQueryStatus.value == MultipointQueryStatus.WAITING) {
@@ -2199,7 +2199,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         }
     }
 
-    /** Kullanıcıyla paylaşılabilir multipoint tanı metni (TX/RX hex + durum). */
+    /** Formats multipoint TX, RX, and status for a shareable diagnostic. */
     fun multipointDiagnosticsText(): String = buildString {
         appendLine(appContext.getString(R.string.multipoint_diagnostic_subject))
         appendLine("Time: ${java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.getDefault()).format(java.util.Date())}")
@@ -2209,7 +2209,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         appendLine(mpLastRx.ifEmpty { "RX: no 0x4D/0x4F response" })
     }
 
-    /** Telefonda eşleşmiş klasik cihazlar — kulaklığın kendi multipoint listesi DEĞİLDİR (yerel bilgi). */
+    /** Returns phones paired with Android rather than devices reported by the earbuds. */
     fun localBondedDevices(): List<Pair<String, String>> = runCatching {
         bluetoothAdapter?.bondedDevices
             ?.map { (it.name ?: appContext.getString(R.string.unnamed_device)) to it.address }
@@ -2250,7 +2250,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         } else {
             com.aegissoft.qcybutmod.core.audio.EarbudAudioLocator.stopBeep()
         }
-        // sendFirmware=false: hasFind'siz cihaza 0x05/0x3F gönderilmez, yalnız yerel zil çalışır
+        // When sendFirmware is false, control the local tone without sending 0x05 or 0x3F.
         if (sendFirmware) {
             sendCommand(QcyProtocol.createFindDeviceCommand(start))
             sendCommand(QcyProtocol.packFrame(QcyProtocol.CMD_FIND_DEVICE_ALT, if (start) 0x01 else 0x00))

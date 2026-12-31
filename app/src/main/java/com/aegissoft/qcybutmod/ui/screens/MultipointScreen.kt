@@ -130,7 +130,7 @@ fun MultipointScreen(
             }
         }
 
-        // Yetenek kapısı: model multipoint desteklemiyorsa açıklayıcı kart
+        // Explain when the model does not support multipoint.
         if (!hasMultipoint) {
             item {
                 AegisCard(
@@ -520,7 +520,7 @@ fun MultipointScreen(
             }
         }
 
-        // Yerel telefon eşleşmeleri — kulaklığın kendi multipoint listesi değildir
+        // Pairings saved by Android, separate from the earbuds' multipoint list.
         if (state.isConnected && localBonded.isNotEmpty()) {
             item {
                 AegisCard(

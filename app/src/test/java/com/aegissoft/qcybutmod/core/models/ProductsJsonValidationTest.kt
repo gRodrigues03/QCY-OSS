@@ -22,22 +22,22 @@ class ProductsJsonValidationTest {
     @Test
     fun productsFileParsesAndIsWellFormed() {
         val file = productsFile()
-        assertTrue("products.json bulunamadı: ${file.absolutePath}", file.exists())
+        assertTrue("products.json was not found: ${file.absolutePath}", file.exists())
         val type = object : com.google.gson.reflect.TypeToken<Map<String, Map<String, Any>>>() {}.type
         val map: Map<String, Map<String, Any>> = Gson().fromJson(file.readText(), type)
-        assertNotNull("products.json boş/bozuk", map)
-        assertTrue("Beklenen min 100 cihaz, gelen: ${map.size}", map.size >= 100)
+        assertNotNull("products.json is empty or invalid", map)
+        assertTrue("Expected at least 100 devices, found ${map.size}", map.size >= 100)
         for ((key, entry) in map) {
             val keyInt = key.toIntOrNull()
-            assertNotNull("Anahtar int değil: $key", keyInt)
+            assertNotNull("Expected a numeric key: $key", keyInt)
             val title = entry["title"] as? String
-            assertFalse("title boş: $key", title.isNullOrBlank())
+            assertFalse("Missing title for $key", title.isNullOrBlank())
             val vid = entry["vendorId"]
             if (vid is Double) {
-                assertEquals("vendorId anahtarla uyuşmuyor: $key", keyInt!!.toDouble(), vid, 0.0)
+                assertEquals("Vendor ID does not match key $key", keyInt!!.toDouble(), vid, 0.0)
             }
             entry["features"]?.let {
-                assertTrue("features Map değil: $key", it is Map<*, *>)
+                assertTrue("Expected a features map for $key", it is Map<*, *>)
             }
             (entry["modelId"] as? Double)?.let {
                 assertTrue("modelId negatif: $key", it >= 0)
@@ -48,13 +48,13 @@ class ProductsJsonValidationTest {
     @Test
     fun unknownModelDefaultsEverythingOn() {
         val caps = ProductDatabase.getCapabilities(9999999)
-        assertTrue("Bilinmeyen modelde ANC kapalı kalmamalı", caps.hasAnc)
+        assertTrue("Unknown models default to ANC enabled", caps.hasAnc)
         assertTrue(caps.hasMultipoint)
         assertTrue(caps.hasFind)
         assertTrue(caps.hasLongPress)
         assertEquals(TouchSides.BOTH, caps.touchSides)
         assertEquals(10, caps.eqBands)
-        assertFalse("Bilinmeyen modelde LDAC varsayılan kapalı", caps.hasLdac)
+        assertFalse("Unknown models default to LDAC disabled", caps.hasLdac)
     }
 
     @Test
@@ -62,10 +62,10 @@ class ProductsJsonValidationTest {
         try {
             // 19786 MeloBuds Pro: ANC destekler
             assertTrue(ProductDatabase.getCapabilities(19786).hasAnc)
-            // 19059 T13: ANC desteklemez → manuel seçim onu seçince 19786 sorgusu bile T13 gibi yanıtlar
+            // The T13 override applies even when the detected vendor ID belongs to MeloBuds Pro.
             ProductDatabase.setForcedVendorId(19059)
             assertFalse(ProductDatabase.getCapabilities(19786).hasAnc)
-            // Genel QCY Aygıtı (0) → unknownModel yolu
+            // Selecting generic QCY (0) uses the unknown-model path.
             ProductDatabase.setForcedVendorId(0)
             val generic = ProductDatabase.getCapabilities(19786)
             assertTrue(generic.hasAnc)
@@ -73,7 +73,7 @@ class ProductsJsonValidationTest {
         } finally {
             ProductDatabase.setForcedVendorId(null)
         }
-        // Sıfırlama sonrası otomatik algılama geri geldi
+        // Clearing the override restores automatic detection.
         assertTrue(ProductDatabase.getCapabilities(19786).hasAnc)
     }
 }
