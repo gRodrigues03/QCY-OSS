@@ -6,7 +6,6 @@ import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.*
@@ -25,6 +24,7 @@ import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
 import com.aegissoft.qcybutmod.core.bluetooth.MultipointQueryStatus
 import com.aegissoft.qcybutmod.core.models.ProductDatabase
 import com.aegissoft.qcybutmod.ui.components.AegisCard
+import com.aegissoft.qcybutmod.ui.components.ScreenList
 import com.aegissoft.qcybutmod.ui.theme.*
 
 @Composable
@@ -33,7 +33,7 @@ fun MultipointScreen(
     onBack: () -> Unit
 ) {
     val state by bleManager.deviceState.collectAsState()
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val queryStatus by bleManager.multipointQueryStatus.collectAsState()
@@ -48,14 +48,7 @@ fun MultipointScreen(
         }
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(OledBlack)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
-    ) {
+    ScreenList {
         // Header
         item {
             Row(
@@ -68,7 +61,7 @@ fun MultipointScreen(
                     onClick = onBack,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                         .size(42.dp)
                 ) {
                     Icon(
@@ -82,13 +75,13 @@ fun MultipointScreen(
                 Column {
                     Text(
                         text = stringResource(R.string.multipoint_title),
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(R.string.multipoint_subtitle),
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 12.sp
                     )
                 }
@@ -109,14 +102,14 @@ fun MultipointScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.feature_multipoint),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = stringResource(R.string.multipoint_description),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 12.sp
                         )
                     }
@@ -129,7 +122,7 @@ fun MultipointScreen(
                             bleManager.setMultipoint(enabled)
                         },
                         colors = SwitchDefaults.colors(
-                            checkedThumbColor = OledBlack,
+                            checkedThumbColor = theme.onPrimary,
                             checkedTrackColor = theme.primary
                         )
                     )
@@ -142,19 +135,19 @@ fun MultipointScreen(
             item {
                 AegisCard(
                     modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = DarkSurfaceVariant
+                    backgroundColor = theme.surfaces.surfaceVariant
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.Info,
                             contentDescription = null,
-                            tint = WarningAmber,
+                            tint = theme.surfaces.warning,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.multipoint_unsupported_title),
-                            color = WarningAmber,
+                            color = theme.surfaces.warning,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -162,7 +155,7 @@ fun MultipointScreen(
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.multipoint_unsupported_body),
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 11.sp
                     )
                 }
@@ -180,14 +173,14 @@ fun MultipointScreen(
                     Column {
                         Text(
                             text = stringResource(R.string.multipoint_paired_devices),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = if (state.isConnected) stringResource(R.string.multipoint_device_counts, state.pairedPhones.count { it.isConnected }, state.pairedPhones.size)
                             else stringResource(R.string.earbuds_not_connected),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 11.sp
                         )
                     }
@@ -202,7 +195,7 @@ fun MultipointScreen(
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = stringResource(R.string.refresh),
-                            tint = if (state.isConnected) theme.primary else TextTertiary,
+                            tint = if (state.isConnected) theme.primary else theme.surfaces.mutedText,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -220,13 +213,13 @@ fun MultipointScreen(
                         Icon(
                             imageVector = Icons.Rounded.BluetoothDisabled,
                             contentDescription = null,
-                            tint = TextTertiary,
+                            tint = theme.surfaces.mutedText,
                             modifier = Modifier.size(36.dp)
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
                             text = stringResource(R.string.multipoint_connect_to_view),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 12.sp
                         )
                     }
@@ -247,13 +240,13 @@ fun MultipointScreen(
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.multipoint_awaiting_reply),
-                                color = TextPrimary,
+                                color = theme.surfaces.text,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = stringResource(R.string.multipoint_request_detail),
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 11.sp
                             )
                         }
@@ -266,13 +259,13 @@ fun MultipointScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.BluetoothDisabled,
                                     contentDescription = null,
-                                    tint = WarningAmber,
+                                    tint = theme.surfaces.warning,
                                     modifier = Modifier.size(22.dp)
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
                                     text = stringResource(R.string.multipoint_no_reply),
-                                    color = WarningAmber,
+                                    color = theme.surfaces.warning,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
                                 )
@@ -280,13 +273,13 @@ fun MultipointScreen(
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = stringResource(R.string.multipoint_no_reply_detail),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
                                 text = stringResource(R.string.multipoint_troubleshooting),
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -323,11 +316,11 @@ fun MultipointScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Share,
                                         contentDescription = null,
-                                        tint = TextSecondary,
+                                        tint = theme.surfaces.secondaryText,
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text(stringResource(R.string.diagnostic_log), color = TextSecondary, fontSize = 12.sp)
+                                    Text(stringResource(R.string.diagnostic_log), color = theme.surfaces.secondaryText, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -340,18 +333,18 @@ fun MultipointScreen(
                             Icon(
                                 imageVector = Icons.Rounded.DevicesOther,
                                 contentDescription = null,
-                                tint = TextTertiary,
+                                tint = theme.surfaces.mutedText,
                                 modifier = Modifier.size(36.dp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.multipoint_no_second_device),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 12.sp
                             )
                             Text(
                                 text = stringResource(R.string.multipoint_empty_list),
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 10.sp
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -386,13 +379,13 @@ fun MultipointScreen(
                             Icon(
                                 imageVector = Icons.Rounded.DevicesOther,
                                 contentDescription = null,
-                                tint = TextTertiary,
+                                tint = theme.surfaces.mutedText,
                                 modifier = Modifier.size(36.dp)
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
                                 text = stringResource(R.string.multipoint_no_paired_phone),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 12.sp
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -429,7 +422,7 @@ fun MultipointScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(DarkSurfaceVariant)
+                                    .background(theme.surfaces.surfaceVariant)
                                     .padding(12.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -447,9 +440,9 @@ fun MultipointScreen(
                                         imageVector = if (isComputer) Icons.Rounded.Laptop else Icons.Rounded.Smartphone,
                                         contentDescription = null,
                                         tint = when {
-                                            phone.isAudioActive -> SuccessGreen
+                                            phone.isAudioActive -> theme.surfaces.success
                                             phone.isConnected -> theme.primary
-                                            else -> TextSecondary
+                                            else -> theme.surfaces.secondaryText
                                         },
                                         modifier = Modifier.size(24.dp)
                                     )
@@ -457,7 +450,7 @@ fun MultipointScreen(
                                     Column {
                                         Text(
                                             text = phoneLabel,
-                                            color = TextPrimary,
+                                            color = theme.surfaces.text,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp,
                                             maxLines = 1
@@ -469,7 +462,7 @@ fun MultipointScreen(
                                         }
                                         Text(
                                             text = subLabel,
-                                            color = if (phone.isAudioActive) SuccessGreen else TextTertiary,
+                                            color = if (phone.isAudioActive) theme.surfaces.success else theme.surfaces.mutedText,
                                             fontSize = 11.sp
                                         )
                                     }
@@ -486,14 +479,14 @@ fun MultipointScreen(
                                         shape = RoundedCornerShape(8.dp),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (phone.isConnected) theme.primary.copy(alpha = 0.6f) else DarkBorder
+                                            if (phone.isConnected) theme.primary.copy(alpha = 0.6f) else theme.surfaces.border
                                         ),
                                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                                         modifier = Modifier.height(32.dp)
                                     ) {
                                         Text(
                                             text = if (phone.isConnected) stringResource(R.string.disconnect) else stringResource(R.string.connect),
-                                            color = if (phone.isConnected) theme.primary else TextPrimary,
+                                            color = if (phone.isConnected) theme.primary else theme.surfaces.text,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
                                         )
@@ -501,19 +494,19 @@ fun MultipointScreen(
                                 } else {
                                     Surface(
                                         shape = RoundedCornerShape(8.dp),
-                                        color = if (phone.isAudioActive) SuccessGreen.copy(alpha = 0.15f)
+                                        color = if (phone.isAudioActive) theme.surfaces.success.copy(alpha = 0.15f)
                                         else if (phone.isConnected) theme.primary.copy(alpha = 0.15f)
-                                        else DarkBorder.copy(alpha = 0.3f),
+                                        else theme.surfaces.border.copy(alpha = 0.3f),
                                         border = BorderStroke(
                                             1.dp,
-                                            if (phone.isAudioActive) SuccessGreen.copy(alpha = 0.5f)
+                                            if (phone.isAudioActive) theme.surfaces.success.copy(alpha = 0.5f)
                                             else if (phone.isConnected) theme.primary.copy(alpha = 0.5f)
-                                            else DarkBorder
+                                            else theme.surfaces.border
                                         )
                                     ) {
                                         Text(
                                             text = if (phone.isAudioActive) stringResource(R.string.multipoint_audio_active) else if (phone.isConnected) stringResource(R.string.connected) else stringResource(R.string.saved),
-                                            color = if (phone.isAudioActive) SuccessGreen else if (phone.isConnected) theme.primary else TextTertiary,
+                                            color = if (phone.isAudioActive) theme.surfaces.success else if (phone.isConnected) theme.primary else theme.surfaces.mutedText,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -532,26 +525,26 @@ fun MultipointScreen(
             item {
                 AegisCard(
                     modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = DarkSurfaceVariant
+                    backgroundColor = theme.surfaces.surfaceVariant
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.PhoneAndroid,
                             contentDescription = null,
-                            tint = TextTertiary,
+                            tint = theme.surfaces.mutedText,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
                                 text = stringResource(R.string.multipoint_local_pairings),
-                                color = TextPrimary,
+                                color = theme.surfaces.text,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
                                 text = stringResource(R.string.multipoint_local_pairings_detail),
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 10.sp
                             )
                         }
@@ -567,14 +560,14 @@ fun MultipointScreen(
                         ) {
                             Text(
                                 text = name,
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 12.sp,
                                 maxLines = 1,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = mac,
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 10.sp
                             )
                         }
@@ -587,19 +580,19 @@ fun MultipointScreen(
         item {
             AegisCard(
                 modifier = Modifier.fillMaxWidth(),
-                backgroundColor = DarkSurfaceVariant
+                backgroundColor = theme.surfaces.surfaceVariant
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
                         imageVector = Icons.Rounded.Info,
                         contentDescription = null,
-                        tint = WarningAmber,
+                        tint = theme.surfaces.warning,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.multipoint_ldac_title),
-                        color = WarningAmber,
+                        color = theme.surfaces.warning,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
                     )
@@ -607,7 +600,7 @@ fun MultipointScreen(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.multipoint_ldac_detail),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 11.sp
                 )
             }

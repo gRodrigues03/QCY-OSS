@@ -4,10 +4,7 @@ import com.aegissoft.qcybutmod.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -17,12 +14,12 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.DialogProperties
 import android.content.Intent
 import android.widget.Toast
 import com.aegissoft.qcybutmod.BuildConfig
@@ -32,19 +29,23 @@ import com.aegissoft.qcybutmod.core.net.PanelRepository
 import com.aegissoft.qcybutmod.core.utils.CrashReporter
 import com.aegissoft.qcybutmod.core.utils.AegisLogger
 import com.aegissoft.qcybutmod.ui.components.AegisCard
+import com.aegissoft.qcybutmod.ui.components.ScreenList
 import com.aegissoft.qcybutmod.ui.theme.*
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     bleManager: BleConnectionManager,
-    currentTheme: AppThemeColor,
-    onThemeSelected: (AppThemeColor) -> Unit,
+    shading: AppShading,
+    color: AppThemeColor,
+    onShadingSelected: (AppShading) -> Unit,
+    onColorSelected: (AppThemeColor) -> Unit,
     onBack: () -> Unit
 ) {
     val state by bleManager.deviceState.collectAsState()
     val actionHistory by bleManager.actionHistory.collectAsState()
     val panelStatus by PanelRepository.status.collectAsState()
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
 
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -63,14 +64,7 @@ fun SettingsScreen(
         ).show()
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(OledBlack)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
-    ) {
+    ScreenList {
         // Header
         item {
             Row(
@@ -83,7 +77,7 @@ fun SettingsScreen(
                     onClick = onBack,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                         .size(42.dp)
                 ) {
                     Icon(
@@ -97,20 +91,19 @@ fun SettingsScreen(
                 Column {
                     Text(
                         text = stringResource(R.string.settings_title),
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(R.string.settings_subtitle),
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 12.sp
                     )
                 }
             }
         }
 
-        // Theme Palettes Picker (including Dynamic Material You)
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -123,163 +116,81 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.settings_theme_title),
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
                 }
-                Text(
-                    text = stringResource(R.string.settings_theme_description),
-                    color = TextSecondary,
-                    fontSize = 12.sp,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
 
                 Spacer(modifier = Modifier.height(14.dp))
+                Text(stringResource(R.string.settings_shading), color = theme.surfaces.secondaryText)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AppShading.entries.forEach { option ->
+                        FilterChip(
+                            selected = shading == option,
+                            onClick = {
+                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onShadingSelected(option)
+                            },
+                            label = { Text(stringResource(option.titleRes)) }
+                        )
+                    }
+                }
 
-                var themeMenuExpanded by remember { mutableStateOf(false) }
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(stringResource(R.string.settings_accent_color), color = theme.surfaces.secondaryText)
+                Spacer(modifier = Modifier.height(6.dp))
 
-                // Active Theme Card with Dropdown Trigger
+                var colorMenuExpanded by remember { mutableStateOf(false) }
                 Box(modifier = Modifier.fillMaxWidth()) {
                     Surface(
+                        onClick = { colorMenuExpanded = true },
+                        modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
-                        color = DarkSurfaceVariant,
-                        border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.5f)),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                themeMenuExpanded = !themeMenuExpanded
-                            }
+                        color = theme.surfaces.surfaceVariant,
+                        border = BorderStroke(1.dp, theme.surfaces.border)
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(theme.primary)
+                            Box(Modifier.size(20.dp).clip(CircleShape).background(theme.primary))
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(color.titleRes),
+                                modifier = Modifier.weight(1f),
+                                color = theme.surfaces.text,
+                                fontWeight = FontWeight.SemiBold
                             )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(currentTheme.titleRes),
-                                    color = TextPrimary,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 13.sp,
-                                    maxLines = 1,
-                                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = stringResource(R.string.settings_theme_hint),
-                                    color = TextTertiary,
-                                    fontSize = 11.sp
-                                )
-                            }
                             Icon(
-                                imageVector = if (themeMenuExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.open_menu),
-                                tint = theme.primary,
-                                modifier = Modifier.size(20.dp)
+                                imageVector = if (colorMenuExpanded) Icons.Rounded.KeyboardArrowUp
+                                else Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = null,
+                                tint = theme.primary
                             )
                         }
                     }
 
                     DropdownMenu(
-                        expanded = themeMenuExpanded,
-                        onDismissRequest = { themeMenuExpanded = false },
-                        modifier = Modifier
-                            .background(DarkSurfaceVariant)
-                            .border(BorderStroke(1.dp, Color(0xFF282830)), RoundedCornerShape(8.dp))
+                        expanded = colorMenuExpanded,
+                        onDismissRequest = { colorMenuExpanded = false }
                     ) {
-                        AppThemeColor.values().forEach { themeOption ->
-                            val isSelected = currentTheme == themeOption
+                        AppThemeColor.entries.forEach { option ->
+                            val accent = theme.accentFor(option)
                             DropdownMenuItem(
-                                text = {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(16.dp)
-                                                .clip(CircleShape)
-                                                .background(themeOption.primary)
-                                        )
-                                        Spacer(modifier = Modifier.width(10.dp))
-                                        Text(
-                                            text = stringResource(themeOption.titleRes),
-                                            color = if (isSelected) themeOption.primary else TextPrimary,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            fontSize = 13.sp
-                                        )
-                                    }
+                                text = { Text(stringResource(option.titleRes)) },
+                                leadingIcon = {
+                                    Box(Modifier.size(16.dp).clip(CircleShape).background(accent))
                                 },
-                                trailingIcon = {
-                                    if (isSelected) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Check,
-                                            contentDescription = null,
-                                            tint = themeOption.primary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                },
+                                trailingIcon = if (color == option) {
+                                    { Icon(Icons.Rounded.Check, contentDescription = null, tint = accent) }
+                                } else null,
                                 onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onThemeSelected(themeOption)
-                                    themeMenuExpanded = false
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onColorSelected(option)
+                                    colorMenuExpanded = false
                                 }
                             )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(12.dp))
-
-                // Quick-Select Horizontal Color Dot Bar
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppThemeColor.values().forEach { themeOption ->
-                        val isSelected = currentTheme == themeOption
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (isSelected) themeOption.primary.copy(alpha = 0.18f) else Color.Transparent)
-                                .border(
-                                    BorderStroke(
-                                        if (isSelected) 1.5.dp else 0.dp,
-                                        if (isSelected) themeOption.primary else Color.Transparent
-                                    ),
-                                    RoundedCornerShape(10.dp)
-                                )
-                                .clickable {
-                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onThemeSelected(themeOption)
-                                },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(22.dp)
-                                    .clip(CircleShape)
-                                    .background(themeOption.primary),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (isSelected) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Check,
-                                        contentDescription = null,
-                                        tint = if (themeOption == AppThemeColor.AMBER || themeOption == AppThemeColor.CYAN) Color.Black else Color.White,
-                                        modifier = Modifier.size(14.dp)
-                                    )
-                                }
-                            }
                         }
                     }
                 }
@@ -304,7 +215,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.earbuds_prompt_volume),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
@@ -349,7 +260,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.feature_balance),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
@@ -385,7 +296,7 @@ fun SettingsScreen(
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.settings_device_info),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -394,7 +305,7 @@ fun SettingsScreen(
                 // Visible Current Device Name Card + Explicit "Adlandır" Button
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = DarkSurfaceVariant,
+                    color = theme.surfaces.surfaceVariant,
                     border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.35f)),
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -408,13 +319,13 @@ fun SettingsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.device_current_name),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = state.modelName.ifEmpty { stringResource(R.string.default_device_name) },
-                                color = TextPrimary,
+                                color = theme.surfaces.text,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
                                 maxLines = 1,
@@ -435,13 +346,13 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Edit,
                                 contentDescription = null,
-                                tint = OledBlack,
+                                tint = theme.onPrimary,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
                                 text = stringResource(R.string.rename),
-                                color = OledBlack,
+                                color = theme.onPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
                             )
@@ -454,7 +365,7 @@ fun SettingsScreen(
                 // Manuel model seçimi: otomatik algılama / genel QCY / ürün listesi
                 Surface(
                     shape = RoundedCornerShape(12.dp),
-                    color = DarkSurfaceVariant,
+                    color = theme.surfaces.surfaceVariant,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -467,7 +378,7 @@ fun SettingsScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = stringResource(R.string.earbud_model),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
@@ -478,7 +389,7 @@ fun SettingsScreen(
                                 text = if (isUnknownModel) {
                                     stringResource(R.string.device_unknown_model, effectiveVid)
                                 } else effectiveProduct.title,
-                                color = TextPrimary,
+                                color = theme.surfaces.text,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 maxLines = 1,
@@ -488,14 +399,14 @@ fun SettingsScreen(
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = stringResource(R.string.device_model_unrecognized),
-                                    color = WarningAmber,
+                                    color = theme.surfaces.warning,
                                     fontSize = 10.sp
                                 )
                             } else if (ProductDatabase.forcedVendorId != null) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
                                     text = stringResource(R.string.device_model_manual),
-                                    color = TextTertiary,
+                                    color = theme.surfaces.mutedText,
                                     fontSize = 10.sp
                                 )
                             }
@@ -511,7 +422,7 @@ fun SettingsScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.change),
-                                    color = OledBlack,
+                                    color = theme.onPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
                                 )
@@ -555,7 +466,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -580,40 +491,40 @@ fun SettingsScreen(
                     } else stringResource(R.string.device_battery_levels, "--", "--", "--")
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.bluetooth_classic_mac), color = TextSecondary, fontSize = 12.sp)
-                        Text(text = classicMac, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = stringResource(R.string.bluetooth_classic_mac), color = theme.surfaces.secondaryText, fontSize = 12.sp)
+                        Text(text = classicMac, color = theme.surfaces.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.bluetooth_ble_mac), color = TextSecondary, fontSize = 12.sp)
-                        Text(text = bleMac, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = stringResource(R.string.bluetooth_ble_mac), color = theme.surfaces.secondaryText, fontSize = 12.sp)
+                        Text(text = bleMac, color = theme.surfaces.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.device_vendor_chip), color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_vendor_chip), color = theme.surfaces.secondaryText, fontSize = 12.sp)
                         Text(text = stringResource(R.string.device_vendor_chip_value, vendorHex), color = theme.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.device_firmware_version), color = TextSecondary, fontSize = 12.sp)
-                        Text(text = fw, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = stringResource(R.string.device_firmware_version), color = theme.surfaces.secondaryText, fontSize = 12.sp)
+                        Text(text = fw, color = theme.surfaces.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.device_battery_levels_title), color = TextSecondary, fontSize = 12.sp)
-                        Text(text = battStr, color = if (state.isConnected) SuccessGreen else TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = stringResource(R.string.device_battery_levels_title), color = theme.surfaces.secondaryText, fontSize = 12.sp)
+                        Text(text = battStr, color = if (state.isConnected) theme.surfaces.success else theme.surfaces.mutedText, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     if (state.battery.systemLevel in 1..100) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(text = stringResource(R.string.device_battery_system), color = TextSecondary, fontSize = 12.sp)
-                            Text(text = stringResource(R.string.percentage, state.battery.systemLevel), color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(text = stringResource(R.string.device_battery_system), color = theme.surfaces.secondaryText, fontSize = 12.sp)
+                            Text(text = stringResource(R.string.percentage, state.battery.systemLevel), color = theme.surfaces.text, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.device_signal_strength), color = TextSecondary, fontSize = 12.sp)
-                        Text(text = rssiStr, color = if (state.isConnected) theme.primary else DangerRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = stringResource(R.string.device_signal_strength), color = theme.surfaces.secondaryText, fontSize = 12.sp)
+                        Text(text = rssiStr, color = if (state.isConnected) theme.primary else theme.surfaces.danger, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = stringResource(R.string.device_protocol_status), color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_protocol_status), color = theme.surfaces.secondaryText, fontSize = 12.sp)
                         Text(
                             text = if (state.isConnected) stringResource(R.string.device_protocol_connected) else stringResource(R.string.disconnected),
-                            color = if (state.isConnected) SuccessGreen else TextTertiary,
+                            color = if (state.isConnected) theme.surfaces.success else theme.surfaces.mutedText,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -645,7 +556,7 @@ fun SettingsScreen(
                                 .weight(1f)
                                 .height(44.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (state.isConnected) DarkSurfaceVariant else theme.primary
+                                containerColor = if (state.isConnected) theme.surfaces.surfaceVariant else theme.primary
                             ),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp)
@@ -653,13 +564,13 @@ fun SettingsScreen(
                             Icon(
                                 imageVector = if (state.isConnected) Icons.Rounded.LinkOff else Icons.Rounded.BluetoothConnected,
                                 contentDescription = null,
-                                tint = if (state.isConnected) TextPrimary else OledBlack,
+                                tint = if (state.isConnected) theme.surfaces.text else theme.onPrimary,
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = if (state.isConnected) stringResource(R.string.disconnect) else stringResource(R.string.reconnect),
-                                color = if (state.isConnected) TextPrimary else OledBlack,
+                                color = if (state.isConnected) theme.surfaces.text else theme.onPrimary,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -673,20 +584,20 @@ fun SettingsScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .height(44.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = DarkSurfaceVariant),
+                            colors = ButtonDefaults.buttonColors(containerColor = theme.surfaces.surfaceVariant),
                             shape = RoundedCornerShape(10.dp),
                             contentPadding = PaddingValues(horizontal = 4.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.DeleteOutline,
                                 contentDescription = null,
-                                tint = WarningAmber,
+                                tint = theme.surfaces.warning,
                                 modifier = Modifier.size(15.dp)
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
                                 text = stringResource(R.string.unpair),
-                                color = WarningAmber,
+                                color = theme.surfaces.warning,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
@@ -701,20 +612,20 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(44.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = DangerRed.copy(alpha = 0.15f)),
+                        colors = ButtonDefaults.buttonColors(containerColor = theme.surfaces.danger.copy(alpha = 0.15f)),
                         shape = RoundedCornerShape(10.dp),
                         contentPadding = PaddingValues(horizontal = 12.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.RestartAlt,
                             contentDescription = null,
-                            tint = DangerRed,
+                            tint = theme.surfaces.danger,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.factory_reset),
-                            color = DangerRed,
+                            color = theme.surfaces.danger,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -734,7 +645,7 @@ fun SettingsScreen(
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.panel_json_status, if (state.vendorId == 0) "--" else state.vendorId, state.firmwareVersion.ifEmpty { "--" }, panelStatusText),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 12.sp
                 )
             }
@@ -757,14 +668,14 @@ fun SettingsScreen(
                     Column {
                         Text(
                             text = stringResource(R.string.diagnostic_logs),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = stringResource(R.string.diagnostic_logs_description),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 11.sp
                         )
                     }
@@ -808,19 +719,19 @@ fun SettingsScreen(
                             Toast.makeText(context, context.getString(R.string.logs_cleared), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
-                        colors = ButtonDefaults.buttonColors(containerColor = DarkBorder),
+                        colors = ButtonDefaults.buttonColors(containerColor = theme.surfaces.border),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteSweep,
                             contentDescription = null,
-                            tint = TextSecondary,
+                            tint = theme.surfaces.secondaryText,
                             modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
                             text = stringResource(R.string.clear),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -846,14 +757,14 @@ fun SettingsScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.action_history_title),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = stringResource(R.string.action_history_description),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 11.sp
                         )
                     }
@@ -867,7 +778,7 @@ fun SettingsScreen(
                         Icon(
                             imageVector = Icons.Rounded.DeleteSweep,
                             contentDescription = stringResource(R.string.action_history_clear),
-                            tint = TextSecondary,
+                            tint = theme.surfaces.secondaryText,
                             modifier = Modifier.size(18.dp)
                         )
                     }
@@ -876,7 +787,7 @@ fun SettingsScreen(
                 if (actionHistory.isEmpty()) {
                     Text(
                         text = stringResource(R.string.action_history_empty),
-                        color = TextTertiary,
+                        color = theme.surfaces.mutedText,
                         fontSize = 12.sp
                     )
                 } else {
@@ -890,21 +801,21 @@ fun SettingsScreen(
                         ) {
                             Text(
                                 text = timeText,
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 11.sp,
                                 modifier = Modifier.width(38.dp)
                             )
                             Icon(
                                 imageVector = if (entry.success) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
                                 contentDescription = if (entry.success) stringResource(R.string.successful) else stringResource(R.string.failed),
-                                tint = if (entry.success) SuccessGreen else DangerRed,
+                                tint = if (entry.success) theme.surfaces.success else theme.surfaces.danger,
                                 modifier = Modifier.size(14.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = entry.feature,
-                                    color = TextPrimary,
+                                    color = theme.surfaces.text,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 12.sp,
                                     maxLines = 1,
@@ -912,7 +823,7 @@ fun SettingsScreen(
                                 )
                                 Text(
                                     text = entry.targetDevice,
-                                    color = TextTertiary,
+                                    color = theme.surfaces.mutedText,
                                     fontSize = 10.sp,
                                     maxLines = 1,
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -920,7 +831,7 @@ fun SettingsScreen(
                                 if (entry.detail.isNotBlank()) {
                                     Text(
                                         text = entry.detail,
-                                        color = TextTertiary,
+                                        color = theme.surfaces.mutedText,
                                         fontSize = 10.sp,
                                         maxLines = 2,
                                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -933,7 +844,7 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = stringResource(R.string.action_history_more, actionHistory.size - 8),
-                            color = TextTertiary,
+                            color = theme.surfaces.mutedText,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(start = 46.dp)
                         )
@@ -946,7 +857,7 @@ fun SettingsScreen(
         item {
             AegisCard(
                 modifier = Modifier.fillMaxWidth(),
-                backgroundColor = DarkSurfaceVariant
+                backgroundColor = theme.surfaces.surfaceVariant
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -958,7 +869,7 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
                     )
@@ -973,13 +884,13 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.app_privacy_summary),
-                    color = TextTertiary,
+                    color = theme.surfaces.mutedText,
                     fontSize = 11.sp
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
                     text = stringResource(R.string.app_debug_update_hint),
-                    color = TextTertiary,
+                    color = theme.surfaces.mutedText,
                     fontSize = 10.sp
                 )
                 if (CrashReporter.lastCrashFile(context) != null) {
@@ -991,19 +902,19 @@ fun SettingsScreen(
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        border = BorderStroke(1.dp, WarningAmber),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = WarningAmber)
+                        border = BorderStroke(1.dp, theme.surfaces.warning),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = theme.surfaces.warning)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.BugReport,
                             contentDescription = null,
-                            tint = WarningAmber,
+                            tint = theme.surfaces.warning,
                             modifier = Modifier.size(16.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = stringResource(R.string.share_crash_report),
-                            color = WarningAmber,
+                            color = theme.surfaces.warning,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
                         )
@@ -1017,7 +928,9 @@ fun SettingsScreen(
     if (showRenameDialog) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
-            title = { Text(text = stringResource(R.string.rename_earbuds), color = TextPrimary) },
+            modifier = Modifier.imePadding(),
+            properties = DialogProperties(decorFitsSystemWindows = false),
+            title = { Text(text = stringResource(R.string.rename_earbuds), color = theme.surfaces.text) },
             text = {
                 OutlinedTextField(
                     value = renameInput,
@@ -1026,9 +939,9 @@ fun SettingsScreen(
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = theme.primary,
-                        unfocusedBorderColor = DarkBorder,
-                        focusedTextColor = TextPrimary,
-                        unfocusedTextColor = TextPrimary
+                        unfocusedBorderColor = theme.surfaces.border,
+                        focusedTextColor = theme.surfaces.text,
+                        unfocusedTextColor = theme.surfaces.text
                     )
                 )
             },
@@ -1040,15 +953,15 @@ fun SettingsScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = theme.primary)
                 ) {
-                    Text(text = stringResource(R.string.save), color = OledBlack, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.save), color = theme.onPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRenameDialog = false }) {
-                    Text(text = stringResource(R.string.cancel), color = TextSecondary)
+                    Text(text = stringResource(R.string.cancel), color = theme.surfaces.secondaryText)
                 }
             },
-            containerColor = DarkSurface
+            containerColor = theme.surfaces.surface
         )
     }
 
@@ -1056,11 +969,11 @@ fun SettingsScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text(text = stringResource(R.string.factory_reset), color = DangerRed) },
+            title = { Text(text = stringResource(R.string.factory_reset), color = theme.surfaces.danger) },
             text = {
                 Text(
                     text = stringResource(R.string.factory_reset_confirm),
-                    color = TextPrimary
+                    color = theme.surfaces.text
                 )
             },
             confirmButton = {
@@ -1069,17 +982,17 @@ fun SettingsScreen(
                         bleManager.factoryReset()
                         showResetDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = DangerRed)
+                    colors = ButtonDefaults.buttonColors(containerColor = theme.surfaces.danger)
                 ) {
-                    Text(text = stringResource(R.string.factory_reset_accept), color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.factory_reset_accept), color = theme.onDanger, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text(text = stringResource(R.string.cancel), color = TextSecondary)
+                    Text(text = stringResource(R.string.cancel), color = theme.surfaces.secondaryText)
                 }
             },
-            containerColor = DarkSurface
+            containerColor = theme.surfaces.surface
         )
     }
 
@@ -1087,11 +1000,11 @@ fun SettingsScreen(
     if (showUnpairDialog) {
         AlertDialog(
             onDismissRequest = { showUnpairDialog = false },
-            title = { Text(text = stringResource(R.string.unpair_device), color = WarningAmber) },
+            title = { Text(text = stringResource(R.string.unpair_device), color = theme.surfaces.warning) },
             text = {
                 Text(
                     text = stringResource(R.string.unpair_confirm),
-                    color = TextPrimary
+                    color = theme.surfaces.text
                 )
             },
             confirmButton = {
@@ -1101,17 +1014,17 @@ fun SettingsScreen(
                         bleManager.unpairDevice(targetAddr)
                         showUnpairDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = WarningAmber)
+                    colors = ButtonDefaults.buttonColors(containerColor = theme.surfaces.warning)
                 ) {
-                    Text(text = stringResource(R.string.unpair_accept), color = OledBlack, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.unpair_accept), color = contrastingText(theme.surfaces.warning), fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showUnpairDialog = false }) {
-                    Text(text = stringResource(R.string.cancel), color = TextSecondary)
+                    Text(text = stringResource(R.string.cancel), color = theme.surfaces.secondaryText)
                 }
             },
-            containerColor = DarkSurface
+            containerColor = theme.surfaces.surface
         )
     }
 }

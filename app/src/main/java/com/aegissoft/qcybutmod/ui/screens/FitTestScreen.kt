@@ -35,6 +35,7 @@ import com.aegissoft.qcybutmod.core.audio.FitTestManager
 import com.aegissoft.qcybutmod.core.audio.FitTestState
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
 import com.aegissoft.qcybutmod.ui.components.AegisCard
+import com.aegissoft.qcybutmod.ui.components.ScreenColumn
 import com.aegissoft.qcybutmod.ui.theme.*
 
 @Composable
@@ -43,7 +44,7 @@ fun FitTestScreen(
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val fitTestManager = remember { FitTestManager(context, bleManager) }
     val testState by fitTestManager.testState.collectAsState()
 
@@ -77,13 +78,7 @@ fun FitTestScreen(
         label = "pulseScale"
     )
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(OledBlack)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    ScreenColumn {
         // Top Bar
         Row(
             modifier = Modifier
@@ -95,7 +90,7 @@ fun FitTestScreen(
                 onClick = onBack,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(DarkSurfaceVariant)
+                    .background(theme.surfaces.surfaceVariant)
                     .size(42.dp)
             ) {
                 Icon(
@@ -109,13 +104,13 @@ fun FitTestScreen(
             Column {
                 Text(
                     text = stringResource(R.string.fit_test_title),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = stringResource(R.string.fit_test_subtitle),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 12.sp
                 )
             }
@@ -149,7 +144,7 @@ fun FitTestScreen(
                     Icon(
                         imageVector = if (comp.overallPassed) Icons.Rounded.Verified else Icons.Rounded.WarningAmber,
                         contentDescription = stringResource(R.string.fit_test_result),
-                        tint = if (comp.overallPassed) SuccessGreen else WarningAmber,
+                        tint = if (comp.overallPassed) theme.surfaces.success else theme.surfaces.warning,
                         modifier = Modifier.size(64.dp)
                     )
                 }
@@ -171,14 +166,14 @@ fun FitTestScreen(
             is FitTestState.Idle -> {
                 Text(
                     text = stringResource(R.string.fit_test_instructions),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.fit_test_description),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 13.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
@@ -193,7 +188,7 @@ fun FitTestScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = stringResource(R.string.fit_test_keep_still),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 13.sp
                 )
             }
@@ -202,7 +197,7 @@ fun FitTestScreen(
                 AegisCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = if (comp.overallPassed) stringResource(R.string.fit_test_excellent) else stringResource(R.string.fit_test_poor_fit),
-                        color = if (comp.overallPassed) SuccessGreen else WarningAmber,
+                        color = if (comp.overallPassed) theme.surfaces.success else theme.surfaces.warning,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
                     )
@@ -212,38 +207,38 @@ fun FitTestScreen(
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = stringResource(R.string.left_earbud), color = TextSecondary, fontSize = 13.sp)
+                            Text(text = stringResource(R.string.left_earbud), color = theme.surfaces.secondaryText, fontSize = 13.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = if (comp.leftGood) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
                                     contentDescription = null,
-                                    tint = if (comp.leftGood) SuccessGreen else DangerRed,
+                                    tint = if (comp.leftGood) theme.surfaces.success else theme.surfaces.danger,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = if (comp.leftGood) stringResource(R.string.fit_test_good_fit) else stringResource(R.string.fit_test_air_leak),
-                                    color = if (comp.leftGood) SuccessGreen else DangerRed,
+                                    color = if (comp.leftGood) theme.surfaces.success else theme.surfaces.danger,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
                             }
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = stringResource(R.string.right_earbud), color = TextSecondary, fontSize = 13.sp)
+                            Text(text = stringResource(R.string.right_earbud), color = theme.surfaces.secondaryText, fontSize = 13.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
                                     imageVector = if (comp.rightGood) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
                                     contentDescription = null,
-                                    tint = if (comp.rightGood) SuccessGreen else DangerRed,
+                                    tint = if (comp.rightGood) theme.surfaces.success else theme.surfaces.danger,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = if (comp.rightGood) stringResource(R.string.fit_test_good_fit) else stringResource(R.string.fit_test_air_leak),
-                                    color = if (comp.rightGood) SuccessGreen else DangerRed,
+                                    color = if (comp.rightGood) theme.surfaces.success else theme.surfaces.danger,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
                                 )
@@ -254,7 +249,7 @@ fun FitTestScreen(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = stringResource(R.string.fit_test_tip),
-                            color = TextTertiary,
+                            color = theme.surfaces.mutedText,
                             fontSize = 11.sp
                         )
                     }
@@ -296,21 +291,21 @@ fun FitTestScreen(
                         Icon(
                             imageVector = failIcon,
                             contentDescription = null,
-                            tint = DangerRed,
+                            tint = theme.surfaces.danger,
                             modifier = Modifier.size(28.dp)
                         )
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
                                 text = title,
-                                color = DangerRed,
+                                color = theme.surfaces.danger,
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = failed.reason,
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 12.sp
                             )
                         }
@@ -318,7 +313,7 @@ fun FitTestScreen(
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
                         text = stringResource(R.string.fit_test_solution, solution),
-                        color = TextTertiary,
+                        color = theme.surfaces.mutedText,
                         fontSize = 11.sp
                     )
                     if (failed.kind == FitTestError.PERMISSION_DENIED) {
@@ -349,7 +344,7 @@ fun FitTestScreen(
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
                             text = stringResource(R.string.fit_test_retry_hint),
-                            color = TextTertiary,
+                            color = theme.surfaces.mutedText,
                             fontSize = 11.sp
                         )
                     }
@@ -365,20 +360,20 @@ fun FitTestScreen(
                     Icon(
                         imageVector = Icons.Rounded.MicOff,
                         contentDescription = null,
-                        tint = WarningAmber,
+                        tint = theme.surfaces.warning,
                         modifier = Modifier.size(22.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
                             text = stringResource(R.string.mic_permission_required),
-                            color = WarningAmber,
+                            color = theme.surfaces.warning,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(R.string.fit_test_grant_mic),
-                            color = TextTertiary,
+                            color = theme.surfaces.mutedText,
                             fontSize = 11.sp
                         )
                     }
@@ -428,7 +423,7 @@ fun FitTestScreen(
                 .fillMaxWidth()
                 .height(52.dp),
             colors = ButtonDefaults.buttonColors(
-                containerColor = if (testState is FitTestState.InProgress) DangerRed else theme.primary
+                containerColor = if (testState is FitTestState.InProgress) theme.surfaces.danger else theme.primary
             ),
             shape = RoundedCornerShape(16.dp)
         ) {
@@ -438,7 +433,7 @@ fun FitTestScreen(
                     is FitTestState.Completed -> stringResource(R.string.fit_test_again)
                     else -> stringResource(R.string.fit_test_start)
                 },
-                color = OledBlack,
+                color = if (testState is FitTestState.InProgress) theme.onDanger else theme.onPrimary,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             )

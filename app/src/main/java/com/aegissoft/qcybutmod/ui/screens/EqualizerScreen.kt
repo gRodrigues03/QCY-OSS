@@ -5,7 +5,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +24,7 @@ import com.aegissoft.qcybutmod.core.audio.ParametricEq
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
 import com.aegissoft.qcybutmod.core.models.ProductDatabase
 import com.aegissoft.qcybutmod.ui.components.AegisCard
+import com.aegissoft.qcybutmod.ui.components.ScreenList
 import com.aegissoft.qcybutmod.ui.components.InteractiveEqGraph
 import com.aegissoft.qcybutmod.ui.theme.*
 
@@ -35,7 +35,7 @@ fun EqualizerScreen(
 ) {
     val state by bleManager.deviceState.collectAsState()
     val eqBands = remember(state.vendorId, state.modelUiVersion) { ProductDatabase.getCapabilities(state.vendorId).eqBands }
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
 
     var selectedPresetId by remember(state.eqPresetId) { mutableStateOf(state.eqPresetId) }
@@ -72,14 +72,7 @@ fun EqualizerScreen(
         )
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(OledBlack)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
-    ) {
+    ScreenList {
         // Top Bar
         item {
             Row(
@@ -92,7 +85,7 @@ fun EqualizerScreen(
                     onClick = onBack,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                         .size(42.dp)
                 ) {
                     Icon(
@@ -106,13 +99,13 @@ fun EqualizerScreen(
                 Column {
                     Text(
                         text = stringResource(R.string.equalizer_band_count, eqBands),
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(R.string.equalizer_subtitle),
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 12.sp
                     )
                 }
@@ -129,7 +122,7 @@ fun EqualizerScreen(
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.equalizer_channel_mode),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -154,7 +147,7 @@ fun EqualizerScreen(
                                 Text(
                                     text = label,
                                     fontSize = 12.sp,
-                                    color = if (isSelected) OledBlack else TextPrimary
+                                    color = if (isSelected) theme.onPrimary else theme.surfaces.text
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
@@ -171,7 +164,7 @@ fun EqualizerScreen(
             Column {
                 Text(
                     text = stringResource(R.string.equalizer_presets),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium
                 )
@@ -204,7 +197,7 @@ fun EqualizerScreen(
                                 Text(
                                     text = stringResource(preset.nameRes),
                                     fontSize = 12.sp,
-                                    color = if (isSelected) OledBlack else TextPrimary
+                                    color = if (isSelected) theme.onPrimary else theme.surfaces.text
                                 )
                             },
                             colors = FilterChipDefaults.filterChipColors(
@@ -221,7 +214,7 @@ fun EqualizerScreen(
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
                     text = stringResource(R.string.equalizer_gain_range),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -237,7 +230,7 @@ fun EqualizerScreen(
                     ) {
                         Text(
                             text = freqLabel,
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 12.sp,
                             modifier = Modifier.width(60.dp)
                         )
@@ -272,7 +265,7 @@ fun EqualizerScreen(
                                 if (band.gainDb > 0) R.string.equalizer_gain_positive_db else R.string.equalizer_gain_db,
                                 band.gainDb.toInt()
                             ),
-                            color = if (band.gainDb != 0f) theme.primary else TextTertiary,
+                            color = if (band.gainDb != 0f) theme.primary else theme.surfaces.mutedText,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.width(45.dp)
@@ -296,7 +289,7 @@ fun EqualizerScreen(
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(text = stringResource(R.string.reset), color = TextSecondary)
+                        Text(text = stringResource(R.string.reset), color = theme.surfaces.secondaryText)
                     }
 
                     Spacer(modifier = Modifier.width(10.dp))
@@ -308,7 +301,7 @@ fun EqualizerScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = theme.primary),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        Text(text = stringResource(R.string.equalizer_apply_to_earbuds), color = OledBlack, fontWeight = FontWeight.Bold)
+                        Text(text = stringResource(R.string.equalizer_apply_to_earbuds), color = theme.onPrimary, fontWeight = FontWeight.Bold)
                     }
                 }
             }

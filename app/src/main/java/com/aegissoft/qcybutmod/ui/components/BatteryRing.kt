@@ -34,7 +34,7 @@ fun BatteryRing(
     size: Dp = 72.dp,
     strokeWidth: Dp = 6.dp
 ) {
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val progress = (level.coerceIn(0, 100) / 100f)
     val animatedProgress by animateFloatAsState(
         targetValue = if (level >= 0) progress else 0f,
@@ -43,10 +43,10 @@ fun BatteryRing(
     )
 
     val ringColor = when {
-        isCharging -> ChargingGold
-        level < 0 -> TextTertiary
-        level <= 20 -> DangerRed
-        level <= 40 -> WarningAmber
+        isCharging -> theme.surfaces.charging
+        level < 0 -> theme.surfaces.mutedText
+        level <= 20 -> theme.surfaces.danger
+        level <= 40 -> theme.surfaces.warning
         else -> theme.primary
     }
 
@@ -69,7 +69,7 @@ fun BatteryRing(
 
                 // Background track
                 drawArc(
-                    color = DarkBorder,
+                    color = theme.surfaces.border,
                     startAngle = -90f,
                     sweepAngle = 360f,
                     useCenter = false,
@@ -100,13 +100,13 @@ fun BatteryRing(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             text = "$level",
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
                             text = stringResource(R.string.percent_symbol),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 10.sp
                         )
                     }
@@ -114,14 +114,14 @@ fun BatteryRing(
                         Icon(
                             imageVector = Icons.Rounded.Bolt,
                             contentDescription = stringResource(R.string.charging),
-                            tint = ChargingGold,
+                            tint = theme.surfaces.charging,
                             modifier = Modifier.size(12.dp)
                         )
                     }
                 } else {
                     Text(
                         text = stringResource(R.string.value_unavailable),
-                        color = TextTertiary,
+                        color = theme.surfaces.mutedText,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium
                     )
@@ -133,7 +133,7 @@ fun BatteryRing(
 
         Text(
             text = label,
-            color = TextSecondary,
+            color = theme.surfaces.secondaryText,
             fontSize = 12.sp,
             fontWeight = FontWeight.Medium
         )

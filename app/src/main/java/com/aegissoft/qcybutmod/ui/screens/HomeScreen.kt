@@ -2,12 +2,9 @@ package com.aegissoft.qcybutmod.ui.screens
 
 import com.aegissoft.qcybutmod.R
 import androidx.compose.ui.res.stringResource
-import android.Manifest
-import android.content.pm.PackageManager
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,9 +21,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -34,8 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.content.ContextCompat
-import com.aegissoft.qcybutmod.core.audio.NoiseMonitor
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
 import com.aegissoft.qcybutmod.core.models.AncMode
 import com.aegissoft.qcybutmod.core.models.AncSubScene
@@ -56,7 +48,7 @@ fun HomeScreen(
     val isScanning by bleManager.isScanning.collectAsState()
     val discoveredList by bleManager.discoveredDevices.collectAsState()
     val lastAction by bleManager.lastAction.collectAsState()
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
 
     var showDeviceSheet by remember { mutableStateOf(false) }
@@ -72,12 +64,14 @@ fun HomeScreen(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(OledBlack)
+            .background(MaterialTheme.colorScheme.background)
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
     ) {
-        // Fixed Top Bar (Always visible, perfectly padded, zero scroll jitter)
+        // Fixed top bar
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
@@ -89,11 +83,11 @@ fun HomeScreen(
                     fontSize = 22.sp,
                     fontWeight = FontWeight.Black
                 )
-                Text(
-                    text = stringResource(R.string.app_edition),
-                    color = TextSecondary,
-                    fontSize = 11.sp
-                )
+//                Text(
+//                    text = stringResource(R.string.app_edition),
+//                    color = theme.surfaces.secondaryText,
+//                    fontSize = 11.sp
+//                )
             }
 
             Row(
@@ -109,13 +103,13 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                 ) {
                     Box(contentAlignment = Alignment.Center) {
                         Icon(
                             imageVector = Icons.Rounded.Headphones,
                             contentDescription = stringResource(R.string.devices),
-                            tint = if (state.isConnected) theme.primary else TextPrimary,
+                            tint = if (state.isConnected) theme.primary else theme.surfaces.text,
                             modifier = Modifier.size(20.dp)
                         )
                         if (state.isConnected) {
@@ -124,7 +118,7 @@ fun HomeScreen(
                                     .size(6.dp)
                                     .align(Alignment.TopEnd)
                                     .clip(CircleShape)
-                                    .background(SuccessGreen)
+                                    .background(theme.surfaces.success)
                             )
                         }
                     }
@@ -139,52 +133,42 @@ fun HomeScreen(
                     modifier = Modifier
                         .size(42.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Settings,
                         contentDescription = stringResource(R.string.settings),
-                        tint = TextSecondary,
+                        tint = theme.surfaces.secondaryText,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
         }
 
-        val context = androidx.compose.ui.platform.LocalContext.current
         val isOfficialInstalled = remember { bleManager.isOfficialQcyAppInstalled() }
         var showOfficialNotice by remember { mutableStateOf(false) }
-
-        // Gürültü göstergesi: izin her recomposition'da taze okunur ki ilk açılışta
-        // sonradan verilen mikrofon izni start() tetikleyebilsin
-        val noiseMonitor = remember { NoiseMonitor() }
-        val hasMicPermission = ContextCompat.checkSelfPermission(
-            context, Manifest.permission.RECORD_AUDIO
-        ) == PackageManager.PERMISSION_GRANTED
-        DisposableEffect(hasMicPermission) {
-            if (hasMicPermission) noiseMonitor.start()
-            onDispose { noiseMonitor.stop() }
-        }
 
         // Tablet/dar ekran: >600dp genişlikte içerik 780dp ile ortalanır
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
             val wide = maxWidth > 600.dp
+            val bottomInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom).asPaddingValues()
             LazyColumn(
                 modifier = Modifier
                     .fillMaxHeight()
                     .align(Alignment.TopCenter)
                     .then(if (wide) Modifier.widthIn(max = 780.dp) else Modifier)
-                    .padding(horizontal = 16.dp),
+                    .padding(horizontal = 16.dp)
+                    .consumeWindowInsets(bottomInsets),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp)
+                contentPadding = PaddingValues(top = 4.dp, bottom = 32.dp + bottomInsets.calculateBottomPadding())
             ) {
             if (isOfficialInstalled && showOfficialNotice) {
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(14.dp),
-                        color = WarningAmber.copy(alpha = 0.12f),
-                        border = BorderStroke(1.dp, WarningAmber.copy(alpha = 0.4f))
+                        color = theme.surfaces.warning.copy(alpha = 0.12f),
+                        border = BorderStroke(1.dp, theme.surfaces.warning.copy(alpha = 0.4f))
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
                             Row(
@@ -196,13 +180,13 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Info,
                                         contentDescription = null,
-                                        tint = WarningAmber,
+                                        tint = theme.surfaces.warning,
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
                                     Text(
                                         text = stringResource(R.string.home_original_app_detected),
-                                        color = WarningAmber,
+                                        color = theme.surfaces.warning,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold
                                     )
@@ -214,7 +198,7 @@ fun HomeScreen(
                                     Icon(
                                         imageVector = Icons.Rounded.Close,
                                         contentDescription = stringResource(R.string.close),
-                                        tint = TextTertiary,
+                                        tint = theme.surfaces.mutedText,
                                         modifier = Modifier.size(16.dp)
                                     )
                                 }
@@ -222,7 +206,7 @@ fun HomeScreen(
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
                                 text = stringResource(R.string.home_original_app_guidance),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 11.sp,
                                 lineHeight = 15.sp
                             )
@@ -245,7 +229,7 @@ fun HomeScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = state.modelName.ifEmpty { stringResource(R.string.default_device_name) },
-                                color = TextPrimary,
+                                color = theme.surfaces.text,
                                 fontSize = 20.sp,
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
@@ -259,7 +243,7 @@ fun HomeScreen(
                             }
                             Text(
                                 text = subStatus,
-                                color = if (state.isConnected) theme.primary else TextTertiary,
+                                color = if (state.isConnected) theme.primary else theme.surfaces.mutedText,
                                 fontSize = 12.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -292,10 +276,10 @@ fun HomeScreen(
 
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (state.isConnected) theme.primary.copy(alpha = 0.15f) else DarkSurfaceVariant,
+                                color = if (state.isConnected) theme.primary.copy(alpha = 0.15f) else theme.surfaces.surfaceVariant,
                                 border = BorderStroke(
                                     1.dp,
-                                    if (state.isConnected) theme.primary.copy(alpha = 0.4f) else DarkBorder
+                                    if (state.isConnected) theme.primary.copy(alpha = 0.4f) else theme.surfaces.border
                                 ),
                                 modifier = Modifier
                                     .clip(RoundedCornerShape(8.dp))
@@ -316,12 +300,12 @@ fun HomeScreen(
                                         modifier = Modifier
                                             .size(6.dp)
                                             .clip(CircleShape)
-                                            .background(if (state.isConnected) SuccessGreen else TextTertiary)
+                                            .background(if (state.isConnected) theme.surfaces.success else theme.surfaces.mutedText)
                                     )
                                     Spacer(modifier = Modifier.width(5.dp))
                                     Text(
                                         text = if (state.isConnected) stringResource(R.string.connected) else if (state.isConnecting) stringResource(R.string.connecting) else stringResource(R.string.disconnected),
-                                        color = if (state.isConnected) theme.primary else TextSecondary,
+                                        color = if (state.isConnected) theme.primary else theme.surfaces.secondaryText,
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
@@ -392,7 +376,7 @@ fun HomeScreen(
                                     Spacer(modifier = Modifier.height(8.dp))
                                     Text(
                                         text = stringResource(R.string.home_battery_hint),
-                                        color = TextTertiary,
+                                        color = theme.surfaces.mutedText,
                                         fontSize = 10.sp
                                     )
                                 }
@@ -404,7 +388,7 @@ fun HomeScreen(
                         Spacer(modifier = Modifier.height(10.dp))
                         Text(
                             text = stringResource(R.string.home_last_action, la.feature, java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault()).format(java.util.Date(la.attemptedAt))),
-                            color = TextTertiary,
+                            color = theme.surfaces.mutedText,
                             fontSize = 10.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
@@ -416,7 +400,7 @@ fun HomeScreen(
                         state.lastAutoConnectResult?.takeIf { it.isNotBlank() }?.let { result ->
                             Text(
                                 text = stringResource(R.string.home_auto_connect_status, result),
-                                color = TextTertiary,
+                                color = theme.surfaces.mutedText,
                                 fontSize = 10.sp,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -439,13 +423,13 @@ fun HomeScreen(
                                 Icon(
                                     imageVector = Icons.Rounded.BluetoothConnected,
                                     contentDescription = null,
-                                    tint = OledBlack,
+                                    tint = theme.onPrimary,
                                     modifier = Modifier.size(16.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = stringResource(R.string.quick_connect),
-                                    color = OledBlack,
+                                    color = theme.onPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp
                                 )
@@ -479,60 +463,6 @@ fun HomeScreen(
                 }
             }
 
-            // Ortam gürültü seviyesi — telefon mikrofonuyla yaklaşık ölçüm
-            item {
-                val noiseDb by noiseMonitor.dbfs.collectAsState()
-                val noiseHistory by noiseMonitor.history.collectAsState()
-
-                AegisCard(modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        text = stringResource(R.string.ambient_noise_level),
-                        color = TextPrimary,
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.Bold
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = if (hasMicPermission) stringResource(R.string.noise_reading_db, noiseDb.toDouble())
-                        else stringResource(R.string.mic_permission_denied),
-                        color = if (hasMicPermission) theme.primary else TextTertiary,
-                        fontSize = if (hasMicPermission) 34.sp else 16.sp,
-                        fontWeight = FontWeight.Black
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = stringResource(R.string.home_noise_measurement_hint),
-                        color = TextTertiary,
-                        fontSize = 11.sp
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(96.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(DarkSurfaceVariant)
-                    ) {
-                        // Sabit 100 örneklik (≈10sn) zaman ekseni, en sağ = en yeni örnek
-                        if (noiseHistory.size >= 2) {
-                            val stepX = size.width / 100f
-                            val path = Path().apply {
-                                noiseHistory.forEachIndexed { i, db ->
-                                    val x = i * stepX
-                                    val y = size.height * (-db / 90f)
-                                    if (i == 0) moveTo(x, y) else lineTo(x, y)
-                                }
-                            }
-                            drawPath(
-                                path = path,
-                                color = theme.primary,
-                                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                            )
-                        }
-                    }
-                }
-            }
-
             // ANC Master Control Section — model desteklemiyorsa gizlemek yerine görünür + kapalı neden göster
             item {
                 AegisCard(modifier = Modifier.fillMaxWidth()) {
@@ -543,7 +473,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = stringResource(R.string.anc_title),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontSize = 16.sp,
                             fontWeight = FontWeight.Bold
                         )
@@ -565,7 +495,7 @@ fun HomeScreen(
                     if (!ProductDatabase.getCapabilities(state.vendorId).hasAnc) {
                         Text(
                             text = stringResource(R.string.anc_unsupported),
-                            color = TextTertiary,
+                            color = theme.surfaces.mutedText,
                             fontSize = 12.sp
                         )
                     } else {
@@ -575,7 +505,7 @@ fun HomeScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(14.dp))
-                            .background(DarkSurfaceVariant)
+                            .background(theme.surfaces.surfaceVariant)
                             .padding(4.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -589,7 +519,7 @@ fun HomeScreen(
                                 targetValue = if (isSelected) theme.primary else Color.Transparent,
                                 label = "ancBg"
                             )
-                            val textColor = if (isSelected) OledBlack else TextSecondary
+                            val textColor = if (isSelected) theme.onPrimary else theme.surfaces.secondaryText
 
                             Box(
                                 modifier = Modifier
@@ -626,7 +556,7 @@ fun HomeScreen(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(DarkSurfaceVariant)
+                                    .background(theme.surfaces.surfaceVariant)
                                     .padding(horizontal = 12.dp, vertical = 8.dp),
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
@@ -635,13 +565,13 @@ fun HomeScreen(
                                 Column(modifier = Modifier.weight(1f).padding(end = 8.dp)) {
                                     Text(
                                         text = stringResource(R.string.anc_adaptive_title),
-                                        color = TextPrimary,
+                                        color = theme.surfaces.text,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold
                                     )
                                     Text(
                                         text = stringResource(R.string.anc_adaptive_description),
-                                        color = TextSecondary,
+                                        color = theme.surfaces.secondaryText,
                                         fontSize = 11.sp
                                     )
                                 }
@@ -653,7 +583,7 @@ fun HomeScreen(
                                         bleManager.setAdaptiveAiAnc(it)
                                     },
                                     colors = SwitchDefaults.colors(
-                                        checkedThumbColor = OledBlack,
+                                        checkedThumbColor = theme.onPrimary,
                                         checkedTrackColor = theme.primary
                                     )
                                 )
@@ -663,7 +593,7 @@ fun HomeScreen(
 
                             Text(
                                 text = stringResource(R.string.anc_scene_title),
-                                color = TextSecondary,
+                                color = theme.surfaces.secondaryText,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
                             )
@@ -678,8 +608,8 @@ fun HomeScreen(
                                     val selected = state.ancSubScene == scene
                                     Surface(
                                         shape = RoundedCornerShape(10.dp),
-                                        color = if (selected) theme.primary else DarkSurfaceVariant,
-                                        border = BorderStroke(1.dp, if (selected) theme.primary else DarkBorder),
+                                        color = if (selected) theme.primary else theme.surfaces.surfaceVariant,
+                                        border = BorderStroke(1.dp, if (selected) theme.primary else theme.surfaces.border),
                                         modifier = Modifier
                                             .clip(RoundedCornerShape(10.dp))
                                             .clickable {
@@ -692,7 +622,7 @@ fun HomeScreen(
                                             text = stringResource(scene.titleRes),
                                             fontSize = 12.sp,
                                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                            color = if (selected) OledBlack else TextSecondary,
+                                            color = if (selected) theme.onPrimary else theme.surfaces.secondaryText,
                                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
                                             maxLines = 1
                                         )
@@ -715,7 +645,7 @@ fun HomeScreen(
                                 ) {
                                     Text(
                                         text = stringResource(R.string.anc_depth_title),
-                                        color = TextSecondary,
+                                        color = theme.surfaces.secondaryText,
                                         fontSize = 12.sp
                                     )
                                     Text(
@@ -760,7 +690,7 @@ fun HomeScreen(
                             ) {
                                 Text(
                                     text = stringResource(R.string.anc_transparency_level),
-                                    color = TextSecondary,
+                                    color = theme.surfaces.secondaryText,
                                     fontSize = 12.sp
                                 )
                                 Text(
@@ -855,7 +785,7 @@ fun HomeScreen(
                             title = stringResource(R.string.sleep_mode),
                             subtitle = if (state.isSleepModeOn) stringResource(R.string.sleep_mode_on) else stringResource(R.string.sleep_mode_off),
                             isActive = state.isSleepModeOn,
-                            themeColor = WarningAmber,
+                            themeColor = theme.surfaces.warning,
                             modifier = Modifier.weight(1f),
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -990,6 +920,7 @@ fun QuickToggleCard(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val theme = LocalAppColors.current
     AegisCard(
         modifier = modifier.defaultMinSize(minHeight = 80.dp).alpha(if (enabled) 1f else 0.55f),
         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp),
@@ -1008,13 +939,13 @@ fun QuickToggleCard(
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
-                    tint = if (isActive) themeColor else TextSecondary,
+                    tint = if (isActive) themeColor else theme.surfaces.secondaryText,
                     modifier = Modifier.size(18.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
                     text = title,
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp,
                     maxLines = 1,
@@ -1027,13 +958,13 @@ fun QuickToggleCard(
                 modifier = Modifier
                     .size(7.dp)
                     .clip(CircleShape)
-                    .background(if (isActive) themeColor else DarkBorder)
+                    .background(if (isActive) themeColor else theme.surfaces.border)
             )
         }
         Spacer(modifier = Modifier.height(6.dp))
         Text(
             text = subtitle,
-            color = if (isActive) themeColor else TextSecondary,
+            color = if (isActive) themeColor else theme.surfaces.secondaryText,
             fontSize = 11.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
@@ -1042,7 +973,7 @@ fun QuickToggleCard(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = warning,
-                color = WarningAmber,
+                color = theme.surfaces.warning,
                 fontSize = 10.sp,
                 lineHeight = 13.sp,
                 maxLines = 2
@@ -1060,6 +991,7 @@ fun NavCard(
     themeColor: Color,
     onClick: () -> Unit
 ) {
+    val theme = LocalAppColors.current
     AegisCard(
         modifier = modifier,
         onClick = onClick
@@ -1083,7 +1015,7 @@ fun NavCard(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         text = title,
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
                         maxLines = 1,
@@ -1092,7 +1024,7 @@ fun NavCard(
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
                         text = subtitle,
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 11.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis

@@ -143,7 +143,7 @@ Developed by **[aegisSoft](https://aegissoft.com.tr)** and **[mrSpy](https://git
 ```
 com.aegissoft.qcybutmod/
 ├── core/
-│   ├── audio/          # ParametricEq, NoiseMonitor, FitTestManager
+│   ├── audio/          # ParametricEq, FitTestManager
 │   ├── bluetooth/      # BleConnectionManager, QcyProtocol, BatteryTracker, AncEchoGuard
 │   ├── models/         # ProductDatabase, DeviceCapabilities, QcyDeviceModel
 │   ├── net/            # Dynamic panel repository & versioned cache

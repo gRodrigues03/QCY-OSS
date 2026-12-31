@@ -15,7 +15,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +22,7 @@ import androidx.compose.ui.unit.sp
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
 import com.aegissoft.qcybutmod.core.models.ProductDatabase
 import com.aegissoft.qcybutmod.ui.components.AegisCard
+import com.aegissoft.qcybutmod.ui.components.ScreenColumn
 import com.aegissoft.qcybutmod.ui.theme.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -40,7 +40,7 @@ fun FindDeviceScreen(
     onBack: () -> Unit
 ) {
     val state by bleManager.deviceState.collectAsState()
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
 
     var isLeftBeeping by remember { mutableStateOf(false) }
     var isRightBeeping by remember { mutableStateOf(false) }
@@ -121,13 +121,7 @@ fun FindDeviceScreen(
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(OledBlack)
-            .padding(16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
+    ScreenColumn {
         // Header
         Row(
             modifier = Modifier
@@ -139,7 +133,7 @@ fun FindDeviceScreen(
                 onClick = onBack,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(DarkSurfaceVariant)
+                    .background(theme.surfaces.surfaceVariant)
                     .size(42.dp)
             ) {
                 Icon(
@@ -153,13 +147,13 @@ fun FindDeviceScreen(
             Column {
                 Text(
                     text = stringResource(R.string.feature_find_earphone),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
                     text = stringResource(R.string.find_device_subtitle),
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 12.sp
                 )
             }
@@ -179,7 +173,7 @@ fun FindDeviceScreen(
                 // Concentric circles
                 listOf(0.33f, 0.66f, 1.0f).forEach { fraction ->
                     drawCircle(
-                        color = DarkBorder,
+                        color = theme.surfaces.border,
                         radius = radius * fraction,
                         center = center,
                         style = Stroke(width = 1.5.dp.toPx())
@@ -203,7 +197,7 @@ fun FindDeviceScreen(
                         !isRssiValid -> stringResource(R.string.disconnected)
                         else -> stringResource(R.string.find_signal_readout, rssiIntPercent, displayRssi)
                     },
-                    color = if (isRssiValid) theme.primary else DangerRed,
+                    color = if (isRssiValid) theme.primary else theme.surfaces.danger,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -214,7 +208,7 @@ fun FindDeviceScreen(
                         displayRssi >= -70 -> stringResource(R.string.find_same_room)
                         else -> stringResource(R.string.find_far_away)
                     },
-                    color = TextSecondary,
+                    color = theme.surfaces.secondaryText,
                     fontSize = 12.sp
                 )
             }
@@ -239,7 +233,7 @@ fun FindDeviceScreen(
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = stringResource(R.string.find_signal_strength, displayRssi),
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 12.sp
                     )
                 }
@@ -258,7 +252,7 @@ fun FindDeviceScreen(
                     .height(8.dp)
                     .clip(RoundedCornerShape(4.dp)),
                 color = theme.primary,
-                trackColor = DarkSurfaceVariant
+                trackColor = theme.surfaces.surfaceVariant
             )
         }
 
@@ -276,7 +270,7 @@ fun FindDeviceScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = stringResource(R.string.find_alarm_title),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -284,7 +278,7 @@ fun FindDeviceScreen(
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = stringResource(R.string.find_alarm_safety),
-                color = WarningAmber,
+                color = theme.surfaces.warning,
                 fontSize = 11.sp
             )
 
@@ -328,20 +322,20 @@ fun FindDeviceScreen(
                         .weight(1f)
                         .height(46.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isLeftBeeping) DangerRed else DarkSurfaceVariant
+                        containerColor = if (isLeftBeeping) theme.surfaces.danger else theme.surfaces.surfaceVariant
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
                         imageVector = if (isLeftBeeping) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                         contentDescription = null,
-                        tint = if (isLeftBeeping) Color.White else TextPrimary,
+                        tint = if (isLeftBeeping) theme.onDanger else theme.surfaces.text,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (isLeftBeeping) stringResource(R.string.find_stop_left) else stringResource(R.string.left_earbud),
-                        color = if (isLeftBeeping) Color.White else TextPrimary,
+                        color = if (isLeftBeeping) theme.onDanger else theme.surfaces.text,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -353,20 +347,20 @@ fun FindDeviceScreen(
                         .weight(1f)
                         .height(46.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isRightBeeping) DangerRed else DarkSurfaceVariant
+                        containerColor = if (isRightBeeping) theme.surfaces.danger else theme.surfaces.surfaceVariant
                     ),
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Icon(
                         imageVector = if (isRightBeeping) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
                         contentDescription = null,
-                        tint = if (isRightBeeping) Color.White else TextPrimary,
+                        tint = if (isRightBeeping) theme.onDanger else theme.surfaces.text,
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = if (isRightBeeping) stringResource(R.string.find_stop_right) else stringResource(R.string.right_earbud),
-                        color = if (isRightBeeping) Color.White else TextPrimary,
+                        color = if (isRightBeeping) theme.onDanger else theme.surfaces.text,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -410,7 +404,7 @@ fun FindDeviceScreen(
                         .height(42.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(text = stringResource(R.string.find_stop_all), color = DangerRed, fontSize = 12.sp)
+                    Text(text = stringResource(R.string.find_stop_all), color = theme.surfaces.danger, fontSize = 12.sp)
                 }
             }
         }

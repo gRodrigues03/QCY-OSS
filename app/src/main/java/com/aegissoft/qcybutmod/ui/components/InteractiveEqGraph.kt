@@ -16,9 +16,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.aegissoft.qcybutmod.core.audio.EqBand
 import com.aegissoft.qcybutmod.core.audio.ParametricEq
-import com.aegissoft.qcybutmod.ui.theme.DarkBorder
-import com.aegissoft.qcybutmod.ui.theme.DarkSurfaceVariant
-import com.aegissoft.qcybutmod.ui.theme.LocalAppThemeColor
+import com.aegissoft.qcybutmod.ui.theme.LocalAppColors
 import kotlin.math.log10
 
 @Composable
@@ -27,7 +25,7 @@ fun InteractiveEqGraph(
     modifier: Modifier = Modifier,
     height: androidx.compose.ui.unit.Dp = 160.dp
 ) {
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val curvePoints = remember(bands) {
         ParametricEq.generateCurvePoints(bands, pointCount = 70)
     }
@@ -37,8 +35,8 @@ fun InteractiveEqGraph(
             .fillMaxWidth()
             .height(height),
         shape = RoundedCornerShape(16.dp),
-        color = DarkSurfaceVariant,
-        border = androidx.compose.foundation.BorderStroke(1.dp, DarkBorder)
+        color = theme.surfaces.surfaceVariant,
+        border = androidx.compose.foundation.BorderStroke(1.dp, theme.surfaces.border)
     ) {
         Canvas(
             modifier = Modifier
@@ -58,7 +56,7 @@ fun InteractiveEqGraph(
             for (db in dbSteps) {
                 val y = h - ((db - minDb) / rangeDb) * h
                 drawLine(
-                    color = if (db == 0f) DarkBorder.copy(alpha = 0.8f) else DarkBorder.copy(alpha = 0.4f),
+                    color = if (db == 0f) theme.surfaces.border.copy(alpha = 0.8f) else theme.surfaces.border.copy(alpha = 0.4f),
                     start = Offset(0f, y),
                     end = Offset(width, y),
                     strokeWidth = if (db == 0f) 1.5f else 1f

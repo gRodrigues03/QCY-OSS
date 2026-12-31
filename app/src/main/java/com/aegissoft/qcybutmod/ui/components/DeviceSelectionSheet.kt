@@ -45,7 +45,7 @@ fun DeviceSelectionSheet(
     onDisconnectDevice: () -> Unit = {},
     onDismissRequest: () -> Unit
 ) {
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val haptic = LocalHapticFeedback.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -101,20 +101,21 @@ fun DeviceSelectionSheet(
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         sheetState = sheetState,
-        containerColor = DarkSurface,
+        containerColor = theme.surfaces.surface,
         dragHandle = {
             Surface(
                 modifier = Modifier
                     .padding(vertical = 12.dp)
                     .size(width = 36.dp, height = 4.dp),
                 shape = CircleShape,
-                color = DarkBorder
+                color = theme.surfaces.border
             ) {}
         }
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 32.dp)
         ) {
@@ -143,7 +144,7 @@ fun DeviceSelectionSheet(
                     Column {
                         Text(
                             text = stringResource(R.string.device_picker_title),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
@@ -151,7 +152,7 @@ fun DeviceSelectionSheet(
                         Text(
                             text = if (isScanning) stringResource(R.string.device_picker_scanning)
                             else stringResource(R.string.device_picker_device_counts, displayDevices.size, reachableCount),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 12.sp
                         )
                     }
@@ -162,12 +163,12 @@ fun DeviceSelectionSheet(
                     modifier = Modifier
                         .size(36.dp)
                         .clip(CircleShape)
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
                         contentDescription = stringResource(R.string.close),
-                        tint = TextSecondary,
+                        tint = theme.surfaces.secondaryText,
                         modifier = Modifier.size(18.dp)
                     )
                 }
@@ -182,8 +183,8 @@ fun DeviceSelectionSheet(
                         .fillMaxWidth()
                         .padding(vertical = 16.dp),
                     shape = RoundedCornerShape(16.dp),
-                    color = DarkSurfaceVariant,
-                    border = BorderStroke(1.dp, DarkBorder)
+                    color = theme.surfaces.surfaceVariant,
+                    border = BorderStroke(1.dp, theme.surfaces.border)
                 ) {
                     Column(
                         modifier = Modifier.padding(24.dp),
@@ -200,14 +201,14 @@ fun DeviceSelectionSheet(
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
                             text = if (isScanning) stringResource(R.string.scanning) else stringResource(R.string.device_picker_empty),
-                            color = TextPrimary,
+                            color = theme.surfaces.text,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
                             text = stringResource(R.string.device_picker_pairing_hint),
-                            color = TextSecondary,
+                            color = theme.surfaces.secondaryText,
                             fontSize = 12.sp,
                             lineHeight = 16.sp
                         )
@@ -237,13 +238,13 @@ fun DeviceSelectionSheet(
                                     }
                                 },
                             shape = RoundedCornerShape(14.dp),
-                            color = DarkSurfaceVariant,
+                            color = theme.surfaces.surfaceVariant,
                             border = BorderStroke(
                                 width = 1.dp,
                                 color = when {
                                     isConnected -> theme.primary.copy(alpha = 0.7f)
-                                    isOnline -> SuccessGreen.copy(alpha = 0.35f)
-                                    else -> DarkBorder
+                                    isOnline -> theme.surfaces.success.copy(alpha = 0.35f)
+                                    else -> theme.surfaces.border
                                 }
                             )
                         ) {
@@ -265,8 +266,8 @@ fun DeviceSelectionSheet(
                                             .background(
                                                 when {
                                                     isConnected -> theme.primary.copy(alpha = 0.2f)
-                                                    isOnline -> SuccessGreen.copy(alpha = 0.12f)
-                                                    else -> DarkSurface
+                                                    isOnline -> theme.surfaces.success.copy(alpha = 0.12f)
+                                                    else -> theme.surfaces.surface
                                                 }
                                             ),
                                         contentAlignment = Alignment.Center
@@ -276,8 +277,8 @@ fun DeviceSelectionSheet(
                                             contentDescription = null,
                                             tint = when {
                                                 isConnected -> theme.primary
-                                                isOnline -> SuccessGreen
-                                                else -> TextTertiary
+                                                isOnline -> theme.surfaces.success
+                                                else -> theme.surfaces.mutedText
                                             },
                                             modifier = Modifier.size(20.dp)
                                         )
@@ -288,7 +289,7 @@ fun DeviceSelectionSheet(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = dev.deviceName,
-                                            color = if (isOnline) TextPrimary else TextSecondary,
+                                            color = if (isOnline) theme.surfaces.text else theme.surfaces.secondaryText,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 15.sp,
                                             maxLines = 1,
@@ -311,10 +312,10 @@ fun DeviceSelectionSheet(
                                         Text(
                                             text = statusText,
                                             color = when {
-                                                isConnected -> SuccessGreen
+                                                isConnected -> theme.surfaces.success
                                                 isThisDeviceConnecting -> theme.primary
-                                                isOnline -> SuccessGreen
-                                                else -> TextTertiary
+                                                isOnline -> theme.surfaces.success
+                                                else -> theme.surfaces.mutedText
                                             },
                                             fontSize = 11.sp,
                                             maxLines = 1,
@@ -359,11 +360,11 @@ fun DeviceSelectionSheet(
                                                 if (dev.battery.caseLevel in 0..100) {
                                                     Surface(
                                                         shape = RoundedCornerShape(4.dp),
-                                                        color = DarkSurface
+                                                        color = theme.surfaces.surface
                                                     ) {
                                                         Text(
                                                             text = stringResource(R.string.battery_case_short, dev.battery.caseLevel),
-                                                            color = TextSecondary,
+                                                            color = theme.surfaces.secondaryText,
                                                             fontSize = 10.sp,
                                                             fontWeight = FontWeight.SemiBold,
                                                             modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp)
@@ -395,7 +396,7 @@ fun DeviceSelectionSheet(
                                                 modifier = Modifier
                                                     .size(6.dp)
                                                     .clip(CircleShape)
-                                                    .background(SuccessGreen)
+                                                    .background(theme.surfaces.success)
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text(
@@ -443,7 +444,7 @@ fun DeviceSelectionSheet(
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.connect),
-                                                color = OledBlack,
+                                                color = contrastingText(theme.surfaces.success),
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
                                             )
@@ -456,12 +457,12 @@ fun DeviceSelectionSheet(
                                                 onSelectDevice(dev)
                                             },
                                             shape = RoundedCornerShape(10.dp),
-                                            border = BorderStroke(1.dp, DarkBorder),
+                                            border = BorderStroke(1.dp, theme.surfaces.border),
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                         ) {
                                             Text(
                                                 text = stringResource(R.string.device_picker_off_scan),
-                                                color = TextTertiary,
+                                                color = theme.surfaces.mutedText,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Medium
                                             )
@@ -487,14 +488,14 @@ fun DeviceSelectionSheet(
                     .height(48.dp),
                 shape = RoundedCornerShape(14.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isScanning) DarkSurfaceVariant else theme.primary
+                    containerColor = if (isScanning) theme.surfaces.surfaceVariant else theme.primary
                 ),
                 border = if (isScanning) BorderStroke(1.dp, theme.primary.copy(alpha = 0.5f)) else null
             ) {
                 Icon(
                     imageVector = if (isScanning) Icons.Rounded.BluetoothSearching else Icons.Rounded.Refresh,
                     contentDescription = null,
-                    tint = if (isScanning) theme.primary else OledBlack,
+                    tint = if (isScanning) theme.primary else theme.onPrimary,
                     modifier = Modifier
                         .size(18.dp)
                         .then(if (isScanning) Modifier.rotate(scanRotation) else Modifier)
@@ -502,7 +503,7 @@ fun DeviceSelectionSheet(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = if (isScanning) stringResource(R.string.device_picker_stop_scan) else stringResource(R.string.device_picker_scan),
-                    color = if (isScanning) theme.primary else OledBlack,
+                    color = if (isScanning) theme.primary else theme.onPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp
                 )

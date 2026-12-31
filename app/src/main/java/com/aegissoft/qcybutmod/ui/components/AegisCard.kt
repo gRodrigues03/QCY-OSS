@@ -18,23 +18,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.aegissoft.qcybutmod.ui.theme.DarkBorder
-import com.aegissoft.qcybutmod.ui.theme.DarkSurface
-import com.aegissoft.qcybutmod.ui.theme.LocalAppThemeColor
+import com.aegissoft.qcybutmod.ui.theme.LocalAppColors
 
 @Composable
 fun AegisCard(
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(20.dp),
-    backgroundColor: Color = DarkSurface,
-    borderColor: Color = DarkBorder,
+    backgroundColor: Color = LocalAppColors.current.surfaces.surface,
+    borderColor: Color = LocalAppColors.current.surfaces.border,
     borderWidth: Dp = 1.dp,
     hasGlow: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val effectiveBorderColor = if (hasGlow) theme.primary.copy(alpha = 0.6f) else borderColor
 
     val interactionSource = remember { MutableInteractionSource() }

@@ -1,6 +1,6 @@
 <resources>
-    <string name="app_name">QCYbutMOD</string>
-    <string name="app_title">QCYbutMOD</string>
+    <string name="app_name">QCY OSS</string>
+    <string name="app_title">QCY OSS</string>
     
     <!-- ANC Strings -->
     <string name="anc_title">Noise Control</string>
@@ -40,7 +40,6 @@
     <string name="action_history_empty">No actions recorded yet.</string>
     <string name="action_history_more">+%1$d more</string>
     <string name="action_history_title">Recent Actions</string>
-    <string name="ambient_noise_level">Ambient Noise Level</string>
     <string name="anc_adaptive_description">Automatically adjusts noise cancellation based on ambient noise</string>
     <string name="anc_adaptive_short">AI Adaptive ANC</string>
     <string name="anc_adaptive_title">AI Adaptive Noise Cancellation</string>
@@ -239,7 +238,6 @@
     <string name="home_connected_detail">Connected • BLE GATT + A2DP active</string>
     <string name="home_disconnected_detail">Disconnected • L: -- | R: -- | Case: --</string>
     <string name="home_last_action">Last action: %1$s • %2$s</string>
-    <string name="home_noise_measurement_hint">Estimated using the phone microphone</string>
     <string name="home_original_app_detected">Official QCY App Detected</string>
     <string name="home_original_app_guidance">QCYbutMOD connects directly over BLE GATT. Keep the official QCY app closed in the background to avoid connection conflicts.</string>
     <string name="in_ear_off">Off • Disabled</string>
@@ -285,7 +283,6 @@
     <string name="multipoint_troubleshooting">1. Remove the earbuds from the case and reconnect them.\n2. Turn multipoint off, then back on.\n3. Keep the second device near the earbuds and refresh the list.</string>
     <string name="multipoint_unsupported_body">This earbud model does not support multipoint connections.</string>
     <string name="multipoint_unsupported_title">Multipoint Unavailable</string>
-    <string name="noise_reading_db">%1$.1f dB</string>
     <string name="notification_action_anc">Mode: ANC</string>
     <string name="notification_action_game_off">Game: Off</string>
     <string name="notification_action_game_on">Game: On</string>
@@ -325,9 +322,13 @@
     <string name="settings">Settings</string>
     <string name="settings_device_info">Device Management &amp; Hardware Information</string>
     <string name="settings_subtitle">Appearance, audio prompts, and device management</string>
-    <string name="settings_theme_description">Choose custom aegis colors on an OLED black background or a Material You theme based on your wallpaper.</string>
-    <string name="settings_theme_hint">Tap to change the theme</string>
-    <string name="settings_theme_title">aegis Surface and Material You Themes</string>
+    <string name="settings_theme_title">Appearance</string>
+    <string name="settings_shading">Shading</string>
+    <string name="settings_accent_color">Color</string>
+    <string name="shading_auto">Auto</string>
+    <string name="shading_light">Light</string>
+    <string name="shading_dark">Dark</string>
+    <string name="shading_black">Black</string>
     <string name="settings_title">Settings &amp; Customization</string>
     <string name="share_crash_report">Share Crash Report</string>
     <string name="share_diagnostic_log">Share Diagnostic Log</string>
@@ -342,10 +343,11 @@
     <string name="successful">Successful</string>
     <string name="theme_amber">aegis Golden Amber</string>
     <string name="theme_cobalt">aegis Cobalt Blue</string>
-    <string name="theme_crimson">aegis Crimson (Default)</string>
+    <string name="theme_crimson">aegis Crimson</string>
     <string name="theme_cyan">aegis Cyber Cyan</string>
-    <string name="theme_dynamic">System Dynamic Colors (Material You)</string>
+    <string name="theme_dynamic">Material You (Default)</string>
     <string name="theme_emerald">aegis Emerald Green</string>
+    <string name="theme_neutral">rdrgs Neutral</string>
     <string name="theme_violet">aegis Midnight Violet</string>
     <string name="tile_anc_on">ANC On (%1$s)</string>
     <string name="tile_label">QCYbutMOD ANC</string>

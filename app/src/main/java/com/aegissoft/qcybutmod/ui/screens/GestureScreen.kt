@@ -23,6 +23,7 @@ import com.aegissoft.qcybutmod.core.models.GestureFunctions
 import com.aegissoft.qcybutmod.core.models.ProductDatabase
 import com.aegissoft.qcybutmod.core.models.TouchSides
 import com.aegissoft.qcybutmod.ui.components.AegisCard
+import com.aegissoft.qcybutmod.ui.components.ScreenList
 import android.widget.Toast
 import kotlinx.coroutines.delay
 import com.aegissoft.qcybutmod.ui.theme.*
@@ -39,7 +40,7 @@ fun GestureScreen(
     bleManager: BleConnectionManager,
     onBack: () -> Unit
 ) {
-    val theme = LocalAppThemeColor.current
+    val theme = LocalAppColors.current
     val state by bleManager.deviceState.collectAsState()
     var selectedEarbud by remember { mutableStateOf(0) } // 0 = Left, 1 = Right
     val capabilities = remember(state.vendorId, state.modelUiVersion) { ProductDatabase.getCapabilities(state.vendorId) }
@@ -100,14 +101,7 @@ fun GestureScreen(
         capabilities.touchSides == TouchSides.LEFT
     }
 
-    LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(OledBlack)
-            .padding(horizontal = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 32.dp)
-    ) {
+    ScreenList {
         // Header
         item {
             Row(
@@ -120,7 +114,7 @@ fun GestureScreen(
                     onClick = onBack,
                     modifier = Modifier
                         .clip(RoundedCornerShape(12.dp))
-                        .background(DarkSurfaceVariant)
+                        .background(theme.surfaces.surfaceVariant)
                         .size(42.dp)
                 ) {
                     Icon(
@@ -134,13 +128,13 @@ fun GestureScreen(
                 Column {
                     Text(
                         text = stringResource(R.string.gestures_title),
-                        color = TextPrimary,
+                        color = theme.surfaces.text,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = stringResource(R.string.gestures_subtitle),
-                        color = TextSecondary,
+                        color = theme.surfaces.secondaryText,
                         fontSize = 12.sp
                     )
                 }
@@ -153,7 +147,7 @@ fun GestureScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(14.dp))
-                    .background(DarkSurfaceVariant)
+                    .background(theme.surfaces.surfaceVariant)
                     .padding(4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
@@ -172,13 +166,13 @@ fun GestureScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Headphones,
                                 contentDescription = null,
-                                tint = if (isSelected) OledBlack else TextSecondary,
+                                tint = if (isSelected) theme.onPrimary else theme.surfaces.secondaryText,
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
                                 text = label,
-                                color = if (isSelected) OledBlack else TextSecondary,
+                                color = if (isSelected) theme.onPrimary else theme.surfaces.secondaryText,
                                 fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                 fontSize = 13.sp
                             )
@@ -193,13 +187,13 @@ fun GestureScreen(
             item {
                 AegisCard(
                     modifier = Modifier.fillMaxWidth(),
-                    backgroundColor = DarkSurfaceVariant
+                    backgroundColor = theme.surfaces.surfaceVariant
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
                             imageVector = Icons.Rounded.Info,
                             contentDescription = null,
-                            tint = WarningAmber,
+                            tint = theme.surfaces.warning,
                             modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -209,7 +203,7 @@ fun GestureScreen(
                             } else {
                                 stringResource(R.string.gestures_right_unsupported)
                             },
-                            color = WarningAmber,
+                            color = theme.surfaces.warning,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
                         )
@@ -235,7 +229,7 @@ fun GestureScreen(
                         Column {
                             Text(
                                 text = stringResource(gesture.gestureNameRes),
-                                color = TextPrimary,
+                                color = theme.surfaces.text,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 15.sp
                             )
@@ -249,7 +243,7 @@ fun GestureScreen(
                         Icon(
                             imageVector = Icons.Rounded.ChevronRight,
                             contentDescription = stringResource(R.string.edit),
-                            tint = TextTertiary,
+                            tint = theme.surfaces.mutedText,
                             modifier = Modifier.size(20.dp)
                         )
                     }
@@ -266,7 +260,7 @@ fun GestureScreen(
             title = {
                 Text(
                     text = stringResource(R.string.gesture_action_title, stringResource(target.gestureNameRes)),
-                    color = TextPrimary,
+                    color = theme.surfaces.text,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
@@ -287,7 +281,7 @@ fun GestureScreen(
                                     updateGesture(target, funcId)
                                     dialogGestureTarget = null
                                 },
-                            color = if (isSelected) theme.primary.copy(alpha = 0.2f) else DarkSurfaceVariant
+                            color = if (isSelected) theme.primary.copy(alpha = 0.2f) else theme.surfaces.surfaceVariant
                         ) {
                             Row(
                                 modifier = Modifier
@@ -298,7 +292,7 @@ fun GestureScreen(
                             ) {
                                 Text(
                                     text = stringResource(label),
-                                    color = if (isSelected) theme.primary else TextPrimary,
+                                    color = if (isSelected) theme.primary else theme.surfaces.text,
                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                     fontSize = 14.sp
                                 )
@@ -318,10 +312,10 @@ fun GestureScreen(
             confirmButton = {},
             dismissButton = {
                 TextButton(onClick = { dialogGestureTarget = null }) {
-                    Text(text = stringResource(R.string.close), color = TextSecondary)
+                    Text(text = stringResource(R.string.close), color = theme.surfaces.secondaryText)
                 }
             },
-            containerColor = DarkSurface,
+            containerColor = theme.surfaces.surface,
             shape = RoundedCornerShape(20.dp)
         )
     }
