@@ -481,7 +481,7 @@ fun MultipointScreen(
                                     OutlinedButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            bleManager.setPhoneBtAction(!phone.isConnected, phone.mac, phoneLabel)
+                                            bleManager.setPhoneBtAction(!phone.isConnected, phone.mac)
                                         },
                                         shape = RoundedCornerShape(8.dp),
                                         border = BorderStroke(

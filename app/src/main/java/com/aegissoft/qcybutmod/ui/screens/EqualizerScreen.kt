@@ -16,12 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant
 import com.aegissoft.qcybutmod.core.audio.EqBand
 import com.aegissoft.qcybutmod.core.audio.ParametricEq
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
@@ -39,7 +37,6 @@ fun EqualizerScreen(
     val eqBands = remember(state.vendorId, state.modelUiVersion) { ProductDatabase.getCapabilities(state.vendorId).eqBands }
     val theme = LocalAppThemeColor.current
     val haptic = LocalHapticFeedback.current
-    val context = LocalContext.current
 
     var selectedPresetId by remember(state.eqPresetId) { mutableStateOf(state.eqPresetId) }
     var leftBands by remember(state.eqGains) {
@@ -66,16 +63,13 @@ fun EqualizerScreen(
         else -> leftBands
     }
 
-    fun syncEqToEarbuds(presetId: String = selectedPresetId, announceName: String? = null) {
+    fun syncEqToEarbuds(presetId: String = selectedPresetId) {
         bleManager.applyEqualizer(
             presetId = presetId,
             leftBands = leftBands,
             rightBands = rightBands,
             stereoLinked = (selectedChannelMode == 0)
         )
-        if (!announceName.isNullOrBlank()) {
-            AegisVoiceAssistant.getInstance(context).speak(context.getString(R.string.equalizer_announcement, announceName))
-        }
     }
 
     LazyColumn(
@@ -204,7 +198,7 @@ fun EqualizerScreen(
                                 if (selectedChannelMode == 0 || selectedChannelMode == 2) {
                                     rightBands = updated
                                 }
-                                syncEqToEarbuds(presetId = preset.id, announceName = context.getString(preset.nameRes))
+                                syncEqToEarbuds(presetId = preset.id)
                             },
                             label = {
                                 Text(
@@ -298,7 +292,7 @@ fun EqualizerScreen(
                             selectedPresetId = "flat"
                             leftBands = ParametricEq.createDefaultBands()
                             rightBands = ParametricEq.createDefaultBands()
-                            syncEqToEarbuds(presetId = "flat", announceName = context.getString(R.string.equalizer_preset_flat))
+                            syncEqToEarbuds(presetId = "flat")
                         },
                         shape = RoundedCornerShape(12.dp)
                     ) {
@@ -309,7 +303,7 @@ fun EqualizerScreen(
 
                     Button(
                         onClick = {
-                            syncEqToEarbuds(presetId = selectedPresetId, announceName = context.getString(R.string.equalizer_preset_custom))
+                            syncEqToEarbuds()
                         },
                         colors = ButtonDefaults.buttonColors(containerColor = theme.primary),
                         shape = RoundedCornerShape(12.dp)

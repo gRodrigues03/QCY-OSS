@@ -1,7 +1,6 @@
 plugins {
   id("com.android.application")
   id("org.jetbrains.kotlin.plugin.compose")
-  id("org.jetbrains.kotlin.plugin.serialization")
 }
 
 android {
@@ -110,13 +109,8 @@ dependencies {
 
   implementation("com.google.android.material:material:1.14.0")
   implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
-  implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
   implementation("com.google.code.gson:gson:2.15.0")
   implementation("com.squareup.okhttp3:okhttp:5.5.1")
-
-  // ML Kit Offline AI Translation & Language Identification
-  implementation("com.google.mlkit:translate:17.0.3")
-  implementation("com.google.mlkit:language-id:17.0.6")
 
   // Glance for Modern Compose Widgets
   implementation("androidx.glance:glance:1.2.0")

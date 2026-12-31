@@ -344,22 +344,10 @@ fun HomeScreen(
                     val dispRightChg = state.isConnected && state.battery.isRightCharging
                     val dispCaseChg = state.isConnected && state.battery.isCaseCharging
 
-                    fun announceBattery() {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                        if (!state.isConnected) {
-                            com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(context)
-                                .speak(context.getString(R.string.earbuds_not_connected))
-                            return
-                        }
-                        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(context)
-                            .announceBatteryStatus(dispLeft, dispRight, dispCase)
-                    }
-
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .clickable { announceBattery() }
                     ) {
                         if (isHeadphone) {
                             val headLevel = if (dispLeft >= 0) dispLeft else dispRight
@@ -938,18 +926,6 @@ fun HomeScreen(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onNavigate("multipoint")
-                        }
-                    )
-
-                    NavCard(
-                        modifier = m,
-                        icon = Icons.Rounded.Translate,
-                        title = stringResource(R.string.live_translate_ai_title),
-                        subtitle = stringResource(R.string.live_translate_card_description),
-                        themeColor = theme.primary,
-                        onClick = {
-                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                            onNavigate("translate")
                         }
                     )
                 }

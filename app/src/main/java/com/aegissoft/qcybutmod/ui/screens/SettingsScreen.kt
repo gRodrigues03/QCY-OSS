@@ -25,13 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import android.content.Intent
 import android.widget.Toast
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import com.aegissoft.qcybutmod.BuildConfig
-import com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant
-import com.aegissoft.qcybutmod.core.audio.FemaleVoiceInstaller
-import com.aegissoft.qcybutmod.core.audio.VoiceSettings
-import com.aegissoft.qcybutmod.core.audio.VoiceSource
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
 import com.aegissoft.qcybutmod.core.models.ProductDatabase
 import com.aegissoft.qcybutmod.core.net.PanelRepository
@@ -58,8 +52,6 @@ fun SettingsScreen(
     var showResetDialog by remember { mutableStateOf(false) }
     var showUnpairDialog by remember { mutableStateOf(false) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    // Hoisted: the Prompt Tone card (separate LazyColumn item) also gates its slider on this.
-    var voiceSource by remember { mutableStateOf(VoiceSettings.getVoiceSource(context)) }
     var modelMenuExpanded by remember { mutableStateOf(false) }
     val applyForcedModel: (Int?) -> Unit = { id ->
         bleManager.applyForcedModel(id)
@@ -294,360 +286,6 @@ fun SettingsScreen(
             }
         }
 
-        // Seslendirme ve Anons Kaynağı (Voice Announcement & Source)
-        item {
-            AegisCard(modifier = Modifier.fillMaxWidth()) {
-                val voiceAssistant = remember { AegisVoiceAssistant.getInstance(context) }
-                var ttsRate by remember { mutableStateOf(VoiceSettings.getTtsRate(context)) }
-                var ttsVolume by remember { mutableStateOf(VoiceSettings.getTtsVolume(context)) }
-                var gender by remember { mutableStateOf(VoiceSettings.getVoiceGender(context)) }
-                // TTS ayarlarından (ses paketi indirme) dönüşte sorguyu tazelemek için:
-                var resumeTick by remember { mutableStateOf(0) }
-                val lifecycleOwner = remember(context) {
-                    var c: android.content.Context? = context
-                    while (c is android.content.ContextWrapper && c !is android.app.Activity) c = c.baseContext
-                    c as? androidx.lifecycle.LifecycleOwner
-                }
-                DisposableEffect(lifecycleOwner) {
-                    val observer = LifecycleEventObserver { _, event ->
-                        if (event == Lifecycle.Event.ON_RESUME) resumeTick++
-                    }
-                    lifecycleOwner?.lifecycle?.addObserver(observer)
-                    onDispose { lifecycleOwner?.lifecycle?.removeObserver(observer) }
-                }
-                // Her recomposition'da taze sorgulanır (async TTS init + dönüş + cinsiyet değişimi)
-                val femaleVoiceReady = remember(resumeTick) { voiceAssistant.hasFemaleEnglishVoice() }
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.RecordVoiceOver,
-                            contentDescription = null,
-                            tint = theme.primary,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = stringResource(R.string.voice_source_title),
-                                color = TextPrimary,
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 14.sp
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(R.string.voice_source_description),
-                                color = TextSecondary,
-                                fontSize = 11.sp
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    // 3 Source Options — one shared container, selected row highlighted
-                    // (per-row borders made the outline look broken)
-                    Surface(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(12.dp),
-                        color = DarkSurfaceVariant,
-                        border = BorderStroke(1.dp, DarkBorder)
-                    ) {
-                        Column {
-                            VoiceSource.entries.forEach { src ->
-                                val isSelected = voiceSource == src
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (isSelected) theme.primary.copy(alpha = 0.10f)
-                                            else Color.Transparent
-                                        )
-                                        .clickable {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            voiceSource = src
-                                            bleManager.applyVoiceSource(src)
-                                            if (src == VoiceSource.AEGIS_TR) {
-                                                voiceAssistant.speak(context.getString(R.string.voice_enabled_announcement))
-                                            }
-                                        }
-                                        .padding(12.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Text(
-                                            text = stringResource(src.titleRes),
-                                            color = if (isSelected) theme.primary else TextPrimary,
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                            fontSize = 13.sp
-                                        )
-                                        Spacer(modifier = Modifier.height(2.dp))
-                                        Text(
-                                            text = stringResource(src.subtitleRes),
-                                            color = TextSecondary,
-                                            fontSize = 10.5.sp
-                                        )
-                                    }
-                                    RadioButton(
-                                        selected = isSelected,
-                                        onClick = null,
-                                        colors = RadioButtonDefaults.colors(
-                                            selectedColor = theme.primary,
-                                            unselectedColor = DarkBorder
-                                        )
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Extra TTS Controls when aegis TR is active
-                    if (voiceSource == VoiceSource.AEGIS_TR) {
-                        Spacer(modifier = Modifier.height(14.dp))
-                        HorizontalDivider(color = DarkBorder, thickness = 1.dp)
-                        Spacer(modifier = Modifier.height(10.dp))
-
-                        // Speech Rate
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.voice_speech_rate),
-                                color = TextPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = stringResource(R.string.voice_speech_rate_value, ttsRate),
-                                color = theme.primary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Slider(
-                            value = ttsRate,
-                            onValueChange = {
-                                ttsRate = it
-                                VoiceSettings.setTtsRate(context, it)
-                                voiceAssistant.applySpeechSettings()
-                            },
-                            valueRange = 0.8f..1.5f,
-                            steps = 6,
-                            colors = SliderDefaults.colors(thumbColor = theme.primary, activeTrackColor = theme.primary)
-                        )
-
-                        // Speech Volume
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.voice_volume),
-                                color = TextPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Text(
-                                text = stringResource(R.string.percentage, (ttsVolume * 100).toInt()),
-                                color = theme.primary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                        Slider(
-                            value = ttsVolume,
-                            onValueChange = {
-                                ttsVolume = it
-                                VoiceSettings.setTtsVolume(context, it)
-                            },
-                            valueRange = 0.2f..1.0f,
-                            steps = 7,
-                            colors = SliderDefaults.colors(thumbColor = theme.primary, activeTrackColor = theme.primary)
-                        )
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Voice Gender
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                text = stringResource(R.string.voice_gender),
-                                color = TextPrimary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Medium
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(
-                                    selected = gender == "female",
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        gender = "female"
-                                        VoiceSettings.setVoiceGender(context, "female")
-                                        voiceAssistant.applySpeechSettings()
-                                        voiceAssistant.testSpeech()
-                                    },
-                                    label = { Text(stringResource(R.string.voice_female), fontSize = 11.sp) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        containerColor = Color.Transparent,
-                                        selectedContainerColor = theme.primary.copy(alpha = 0.10f)
-                                    ),
-                                    border = BorderStroke(1.dp, DarkBorder)
-                                )
-                                FilterChip(
-                                    selected = gender == "male",
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                        gender = "male"
-                                        VoiceSettings.setVoiceGender(context, "male")
-                                        voiceAssistant.applySpeechSettings()
-                                        voiceAssistant.testSpeech()
-                                    },
-                                    label = { Text(stringResource(R.string.voice_male), fontSize = 11.sp) },
-                                    colors = FilterChipDefaults.filterChipColors(
-                                        containerColor = Color.Transparent,
-                                        selectedContainerColor = theme.primary.copy(alpha = 0.10f)
-                                    ),
-                                    border = BorderStroke(1.dp, DarkBorder)
-                                )
-                            }
-                        }
-
-                        if (!femaleVoiceReady) {
-                            Surface(
-                                shape = RoundedCornerShape(12.dp),
-                                color = DarkSurfaceVariant,
-                                border = BorderStroke(1.dp, DarkBorder),
-                                modifier = Modifier.fillMaxWidth()
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.RecordVoiceOver,
-                                            contentDescription = null,
-                                            tint = WarningAmber,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = stringResource(R.string.voice_female_missing),
-                                            color = TextPrimary,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold,
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(6.dp))
-                                    FemaleVoiceInstaller.guidance.forEach { line ->
-                                        Text(
-                                            text = stringResource(R.string.voice_install_step, stringResource(line)),
-                                            color = TextTertiary,
-                                            fontSize = 10.sp,
-                                            lineHeight = 14.sp
-                                        )
-                                    }
-                                    if (gender == "female") {
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = stringResource(R.string.voice_female_fallback),
-                                            color = WarningAmber,
-                                            fontSize = 10.sp,
-                                            lineHeight = 14.sp
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Button(
-                                        onClick = {
-                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                            val ok = runCatching {
-                                                FemaleVoiceInstaller.open(context)
-                                            }.getOrDefault(false)
-                                            if (!ok) {
-                                                Toast.makeText(
-                                                    context,
-                                                    context.getString(R.string.voice_install_unavailable),
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-                                            }
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = theme.primary.copy(alpha = 0.15f)
-                                        ),
-                                        shape = RoundedCornerShape(10.dp)
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.Download,
-                                            contentDescription = null,
-                                            tint = theme.primary,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = stringResource(R.string.voice_download_pack),
-                                            color = theme.primary,
-                                            fontSize = 12.sp,
-                                            fontWeight = FontWeight.SemiBold
-                                        )
-                                    }
-                                }
-                            }
-                        } else {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = Icons.Rounded.CheckCircle,
-                                    contentDescription = null,
-                                    tint = SuccessGreen,
-                                    modifier = Modifier.size(14.dp)
-                                )
-                                Spacer(modifier = Modifier.width(6.dp))
-                                Text(
-                                    text = stringResource(R.string.voice_female_ready),
-                                    color = SuccessGreen,
-                                    fontSize = 11.sp
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Button(
-                            onClick = {
-                                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                voiceAssistant.testSpeech(context.getString(R.string.voice_test_announcement))
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            colors = ButtonDefaults.buttonColors(containerColor = theme.primary.copy(alpha = 0.15f)),
-                            shape = RoundedCornerShape(10.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.PlayArrow,
-                                contentDescription = null,
-                                tint = theme.primary,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = stringResource(R.string.voice_test),
-                                color = theme.primary,
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
         // Prompt Tone Volume
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
@@ -672,8 +310,7 @@ fun SettingsScreen(
                         )
                     }
                     Text(
-                        // Firmware tone level is meaningless while the firmware voice is muted
-                        text = if (voiceSource == VoiceSource.FIRMWARE_EN) stringResource(R.string.level_out_of_fifteen, state.promptVolume) else stringResource(R.string.off),
+                        text = stringResource(R.string.level_out_of_fifteen, state.promptVolume),
                         color = theme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -686,20 +323,11 @@ fun SettingsScreen(
                         haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         bleManager.setPromptVolume(it.toInt())
                     },
-                    enabled = voiceSource == VoiceSource.FIRMWARE_EN,
+                    enabled = state.isConnected,
                     valueRange = 0f..15f,
                     steps = 14,
                     colors = SliderDefaults.colors(thumbColor = theme.primary, activeTrackColor = theme.primary)
                 )
-                if (voiceSource != VoiceSource.FIRMWARE_EN) {
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Text(
-                        text = stringResource(R.string.earbuds_prompt_volume_hint),
-                        color = TextTertiary,
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
-                    )
-                }
             }
         }
 

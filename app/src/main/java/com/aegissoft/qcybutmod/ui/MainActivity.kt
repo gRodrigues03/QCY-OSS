@@ -147,11 +147,6 @@ class MainActivity : ComponentActivity() {
                                 onBack = { navController.popBackStack() }
                             )
                         }
-                        composable("translate") {
-                            LiveTranslateScreen(
-                                onBack = { navController.popBackStack() }
-                            )
-                        }
                         composable("settings") {
                             SettingsScreen(
                                 bleManager = bleManager,

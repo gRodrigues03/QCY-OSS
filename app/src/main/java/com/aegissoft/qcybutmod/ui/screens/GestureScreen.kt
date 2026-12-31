@@ -18,9 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aegissoft.qcybutmod.core.audio.VoiceSettings
 import com.aegissoft.qcybutmod.core.bluetooth.BleConnectionManager
-import com.aegissoft.qcybutmod.core.bluetooth.PromptMutePolicy
 import com.aegissoft.qcybutmod.core.models.GestureFunctions
 import com.aegissoft.qcybutmod.core.models.ProductDatabase
 import com.aegissoft.qcybutmod.core.models.TouchSides
@@ -46,14 +44,7 @@ fun GestureScreen(
     var selectedEarbud by remember { mutableStateOf(0) } // 0 = Left, 1 = Right
     val capabilities = remember(state.vendorId, state.modelUiVersion) { ProductDatabase.getCapabilities(state.vendorId) }
     val context = androidx.compose.ui.platform.LocalContext.current
-    val assistantAllowed = remember(context) {
-        PromptMutePolicy.shouldAllowVoiceAssistantGesture(VoiceSettings.getVoiceSource(context).id)
-    }
-    val pickerFunctions = remember(assistantAllowed) {
-        GestureFunctions.functionList.toList().filter { (id, _) ->
-            assistantAllowed || id != GestureFunctions.VOICE_ASSISTANT
-        }
-    }
+    val pickerFunctions = remember { GestureFunctions.functionList.toList() }
 
     // Query gesture mappings from earbud hardware (0000000D + 0x2B) on screen open
     LaunchedEffect(Unit) {
@@ -97,8 +88,7 @@ fun GestureScreen(
     }
 
     fun updateGesture(config: GestureConfig, funcId: Int) {
-        val earbudName = if (selectedEarbud == 0) context.getString(R.string.left_earbud) else context.getString(R.string.right_earbud)
-        bleManager.setTouchGesture(config.keyId, funcId, earbudName, context.getString(config.gestureNameRes))
+        bleManager.setTouchGesture(config.keyId, funcId)
         if (config.keyId == 7 || config.keyId == 8) longPressCheck = config.keyId to funcId
     }
 

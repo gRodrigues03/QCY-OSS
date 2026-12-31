@@ -15,8 +15,6 @@ import android.os.ParcelUuid
 import android.util.Log
 import com.aegissoft.qcybutmod.core.audio.EqBand
 import com.aegissoft.qcybutmod.core.audio.ParametricEq
-import com.aegissoft.qcybutmod.core.audio.VoiceSettings
-import com.aegissoft.qcybutmod.core.audio.VoiceSource
 import com.aegissoft.qcybutmod.core.models.*
 import com.aegissoft.qcybutmod.core.net.PanelRepository
 import com.aegissoft.qcybutmod.core.utils.AegisLogger
@@ -142,10 +140,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
     // subscription (firmware stopped notifying after a status 21 disconnect) and heal it.
     @Volatile
     private var lastRxTimestamp = 0L
-
-    // Debounce for the automatic re-mute when firmware resurrects its prompt volume.
-    @Volatile
-    private var lastPromptRemuteTimestamp = 0L
 
     // Pending connection target waiting for BLE beacon MAC resolution
     @Volatile
@@ -420,8 +414,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
 
     /**
      * Single battery publisher: updates the connected device state AND mirrors the value
-     * into that device's discovered-list entry, so Home / sheet / notification / hwinfo /
-     * spoken announcements can never show different values.
+     * into that device's discovered-list entry so battery levels stay consistent across surfaces.
      */
     private fun publishBattery(batt: QcyBatteryInfo) {
         _deviceState.update { it.copy(battery = batt) }
@@ -1140,8 +1133,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                             rssi = -100
                         )
                     }
-                    com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                        .speak(appContext.getString(R.string.voice_earbuds_unreachable))
                 }
             }
         }
@@ -1220,8 +1211,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                     // Direct-on-classic attempt failed (buds LE-silent): re-arm the persistent
                     // auto-connect scan BEFORE isConnecting resets below, so startScanning's
                     // immediate-connect block is skipped (isConnecting still true) and we only
-                    // connect once the buds start advertising again - no connect loop, no
-                    // repeated timeout voice spam.
+                    // connect once the buds start advertising again, without a connection loop.
                     AegisLogger.i(TAG, "Direct LE attempt on classic MAC failed; re-arming auto-connect scan")
                     startScanning(autoConnect = true)
                 }
@@ -1237,8 +1227,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                             rssi = -100
                         )
                     }
-                    com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                        .speak(appContext.getString(R.string.voice_connection_timeout))
                 }
             }
         }
@@ -1489,7 +1477,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         pollJob = null
         closeCurrentGatt()
 
-        val wasConnected = _deviceState.value.isConnected
         batteryTracker.reset()
         _deviceState.update {
             it.copy(
@@ -1503,10 +1490,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         }
         // Mirror the cleared values into the list entry so no surface keeps stale numbers
         publishBattery(batteryTracker.currentBattery)
-        if (wasConnected) {
-            com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                .speak(appContext.getString(R.string.voice_earbuds_disconnected))
-        }
     }
 
     /**
@@ -1707,13 +1690,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
             // Query full state after CCCD subscriptions complete
             coroutineScope.launch {
                 delay(350)
-                applyVoiceSource(VoiceSettings.getVoiceSource(appContext))
                 queryStateAndBattery()
-                delay(500)
-                val batt = _deviceState.value.battery
-                val primaryBatt = if (batt.leftLevel in 1..100) batt.leftLevel else batt.rightLevel
-                com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                    .announceConnection(_deviceState.value.modelName, primaryBatt)
             }
 
             startPeriodicPolling()
@@ -1779,8 +1756,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                                 current.copy(keyMappings = current.keyMappings + map)
                             }
                             AegisLogger.i(TAG, "Hardware key mappings read from 000D: $map")
-                            // T5: mapping'ler connect'teki sweep'ten SONRA buraya gelir
-                            sweepAssistantGestures(VoiceSettings.getVoiceSource(appContext))
                         }
                     }
                     u.contains("000b") -> {
@@ -1968,14 +1943,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                 val vol = payload.getOrNull(0)?.toInt()?.and(0xFF) ?: 8
                 if (vol in 0..15) {
                     _deviceState.update { it.copy(promptVolume = vol) }
-                    val source = VoiceSettings.getVoiceSource(appContext)
-                    if (source == VoiceSource.FIRMWARE_EN) {
-                        if (vol in 1..15) {
-                            VoiceSettings.setSavedFirmwarePromptLevel(appContext, vol)
-                        }
-                    } else {
-                        enforcePromptMutePolicy(vol)
-                    }
                 }
             }
             QcyProtocol.CMD_ANC_RESULT -> {
@@ -2038,8 +2005,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                             current.copy(keyMappings = current.keyMappings + map)
                         }
                         AegisLogger.i(TAG, "Hardware ACK Touch Gestures (0x2B): $map")
-                        // T5: 0x2B yanıtı mapping'lerin kesin geliş anı → sweep'i buradan da tetikle
-                        sweepAssistantGestures(VoiceSettings.getVoiceSource(appContext))
                     }
                 }
             }
@@ -2096,32 +2061,8 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                             promptVolume = promptVol
                         )
                     }
-                    // Connect-time bulk replies report prompt volume > 0 (e.g. FF 04 1D 02 06 0F)
-                    // which re-armed the firmware's English prompts - re-mute here too.
-                    enforcePromptMutePolicy(promptVol)
                 }
             }
-        }
-    }
-
-    /**
-     * Firmware prompt ses seviyesi sıfırdan farklı raporlandığında (0x1D tekil yanıt ve
-     * 0xFE toplu yanıt) kaynak modu "firmware_en" değilse ToneVol 0 göndererek yeniden
-     * susturur; 2 sn'lik debounce yankı fırtınasını engeller.
-     */
-    private fun enforcePromptMutePolicy(vol: Int) {
-        val source = VoiceSettings.getVoiceSource(appContext)
-        val now = System.currentTimeMillis()
-        if (PromptMutePolicy.shouldRemute(source.id, vol, now, lastPromptRemuteTimestamp, 2000L)) {
-            // Firmware reset its prompt volume mid-session (e.g. after a
-            // self-restart triggered by LDAC / in-ear toggles) - re-mute so only
-            // the Turkish assistant speaks.
-            lastPromptRemuteTimestamp = now
-            sendCommand(QcyProtocol.createToneVolumeCommand(0))
-            _deviceState.update { it.copy(promptVolume = 0) }
-            AegisLogger.w(TAG, "Firmware prompt volume resurrected to $vol - re-muting for $source")
-        } else if (source.id != "firmware_en" && vol in 1..15) {
-            scheduleStateVerification(QcyProtocol.CMD_TONE_VOLUME, delayMs = PromptMutePolicy.recheckDelayMs(now, lastPromptRemuteTimestamp))
         }
     }
 
@@ -2180,17 +2121,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         sendAncCommand(QcyProtocol.createAncCommand(mode, subScene, safeLevel, transLevel))
         // Query back 0x17 state after 650ms to confirm hardware execution without reading pre-transition state
         scheduleStateVerification(QcyProtocol.CMD_ANC_SETTING)
-
-        val voiceMsg = when (mode) {
-            AncMode.ANC -> if (subScene == AncSubScene.ADAPTIVE || subScene == AncSubScene.ANTI_WIND) {
-                appContext.getString(R.string.voice_anc_scene, appContext.getString(subScene.titleRes))
-            } else {
-                appContext.getString(R.string.voice_anc_scene_level, appContext.getString(subScene.titleRes), safeLevel)
-            }
-            AncMode.TRANSPARENCY -> appContext.getString(R.string.voice_transparency_level, transLevel)
-            AncMode.OFF -> appContext.getString(R.string.voice_anc_off)
-        }
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext).announceAnc(voiceMsg)
     }
 
     fun setAdaptiveAiAnc(enabled: Boolean) {
@@ -2206,8 +2136,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         // On MeloBuds Pro (19786), Adaptive ANC is startcmdid=66816 (0x010500 -> FF 05 17 03 01 05 00)
         sendAncCommand(QcyProtocol.createAncCommand(AncMode.ANC, targetScene, _deviceState.value.ancLevel, _deviceState.value.transparencyLevel))
         scheduleStateVerification(QcyProtocol.CMD_ANC_SETTING)
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .announceFeature(appContext.getString(R.string.anc_adaptive_title), enabled)
     }
 
     fun setGameMode(enabled: Boolean) {
@@ -2215,8 +2143,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         _deviceState.update { it.copy(isGameModeOn = enabled) }
         sendCommand(QcyProtocol.createGameModeCommand(enabled))
         scheduleStateVerification(QcyProtocol.CMD_GAME_MODE)
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .announceFeature(appContext.getString(R.string.game_mode), enabled)
     }
 
     fun setLdac(enabled: Boolean) {
@@ -2224,8 +2150,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         _deviceState.update { it.copy(isLdacOn = enabled) }
         sendCommand(QcyProtocol.createLdacCommand(enabled))
         scheduleStateVerification(QcyProtocol.CMD_LDAC_SWITCH)
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .announceFeature(appContext.getString(R.string.ldac_title), enabled)
     }
 
     fun setInEarDetection(enabled: Boolean) {
@@ -2235,8 +2159,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         sendCommand(QcyProtocol.createPeidaiCommand(enabled))
         sendCommand(QcyProtocol.createInEarDetectionCommand(enabled))
         scheduleStateVerification(QcyProtocol.CMD_PEIDAI, QcyProtocol.CMD_IN_EAR_DETECTION)
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .announceFeature(appContext.getString(R.string.feature_in_ear), enabled)
     }
 
     fun setSleepMode(enabled: Boolean) {
@@ -2244,8 +2166,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         _deviceState.update { it.copy(isSleepModeOn = enabled) }
         sendCommand(QcyProtocol.createSleepModeCommand(enabled))
         scheduleStateVerification(QcyProtocol.CMD_SLEEP_MODE)
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .announceFeature(appContext.getString(R.string.sleep_mode), enabled)
     }
 
     fun setMultipoint(enabled: Boolean) {
@@ -2254,8 +2174,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         sendCommand(QcyProtocol.createMultipointCommand(enabled))
         scheduleStateVerification(QcyProtocol.CMD_MULTIPOINT_CONTROL)
         scheduleStateVerification(QcyProtocol.CMD_MULTIPOINT_CONTROL, delayMs = 3500L)
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .announceFeature(appContext.getString(R.string.multipoint_title), enabled)
     }
 
     fun refreshMultipointDevices() {
@@ -2301,19 +2219,12 @@ class BleConnectionManager private constructor(private val appContext: Context) 
 
     private fun hexDump(bytes: ByteArray): String = bytes.joinToString(" ") { "%02X".format(it) }
 
-    fun setPhoneBtAction(connectPhone: Boolean, phoneMac: String, phoneName: String = "") {
+    fun setPhoneBtAction(connectPhone: Boolean, phoneMac: String) {
         if (!gateFeature(appContext.getString(R.string.multipoint_phone_connection))) return
         val cmd = QcyProtocol.createPhoneBtActionCommand(if (connectPhone) 1 else 0, phoneMac)
         if (cmd != null) {
             sendCommand(cmd)
             refreshMultipointDevices()
-            val name = phoneName.ifEmpty { appContext.getString(R.string.multipoint_second_device) }
-            val actionText = appContext.getString(
-                if (connectPhone) R.string.voice_device_connecting else R.string.voice_device_disconnected,
-                name
-            )
-            com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                .speak(actionText)
         }
     }
 
@@ -2325,68 +2236,10 @@ class BleConnectionManager private constructor(private val appContext: Context) 
 
     fun setPromptVolume(volume: Int) {
         if (!gateFeature(appContext.getString(R.string.earbuds_prompt_volume))) return
-        // Firmware tone must stay at 0 unless the user explicitly chose the English
-        // firmware voice - the slider is disabled otherwise, this is the hard guard.
-        if (VoiceSettings.getVoiceSource(appContext) != VoiceSource.FIRMWARE_EN) {
-            AegisLogger.w(TAG, "Ignoring prompt volume change to $volume - firmware voice is muted by policy")
-            return
-        }
         val safe = volume.coerceIn(0, 15)
         _deviceState.update { it.copy(promptVolume = safe) }
         sendCommand(QcyProtocol.createToneVolumeCommand(safe))
-        if (safe > 0) {
-            VoiceSettings.setSavedFirmwarePromptLevel(appContext, safe)
-        }
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .speak(appContext.getString(R.string.voice_prompt_volume_level, safe))
-    }
-
-    fun applyVoiceSource(source: VoiceSource) {
-        if (!gateFeature(appContext.getString(R.string.voice_source_title))) return
-        VoiceSettings.setVoiceSource(appContext, source)
-        when (source) {
-            VoiceSource.AEGIS_TR, VoiceSource.OFF -> {
-                val currentFw = _deviceState.value.promptVolume
-                if (currentFw > 0) {
-                    VoiceSettings.setSavedFirmwarePromptLevel(appContext, currentFw)
-                }
-                sendCommand(QcyProtocol.createToneVolumeCommand(0))
-                _deviceState.update { it.copy(promptVolume = 0) }
-                AegisLogger.i(TAG, "Muted firmware voice prompt to 0 for $source")
-            }
-            VoiceSource.FIRMWARE_EN -> {
-                val savedLevel = VoiceSettings.getSavedFirmwarePromptLevel(appContext)
-                sendCommand(QcyProtocol.createToneVolumeCommand(savedLevel))
-                _deviceState.update { it.copy(promptVolume = savedLevel) }
-                AegisLogger.i(TAG, "Restored firmware voice prompt to $savedLevel for FIRMWARE_EN")
-            }
-        }
-        sweepAssistantGestures(source)
         scheduleStateVerification(QcyProtocol.CMD_TONE_VOLUME)
-    }
-
-    /**
-     * T5 asistan-jest süpürmesi: firmware_en dışındaki kaynaklarda VOICE_ASSISTANT
-     * eşlemelerini NONE'a çeker. applyVoiceSource bağlanışta (+350ms) çağırır ama o
-     * anda keyMappings henüz boş olduğu için sonuçsız döner; mapping'ler connect-path
-     * üzerinde GATT 000D okuması / 0x2B ACK ile SONRA geldiğinden population
-     * sitelerinden de çağrılır — aksi halde fabrika varsayılanı/aria kalan üç-dokunma
-     * eşlemesi aegis_tr modunda İngilizce asistanı kendiliğinden tetiklerdi.
-     */
-    private fun sweepAssistantGestures(source: VoiceSource) {
-        if (PromptMutePolicy.shouldAllowVoiceAssistantGesture(source.id)) return
-        val currentMappings = _deviceState.value.keyMappings
-        val remapped = PromptMutePolicy.remapAssistantGestures(
-            currentMappings,
-            GestureFunctions.VOICE_ASSISTANT,
-            GestureFunctions.NONE
-        )
-        val changed = remapped.filterKeys { currentMappings[it] != remapped[it] }
-        if (changed.isNotEmpty()) {
-            changed.forEach { (keyId, funcId) -> setTouchGesture(keyId, funcId) }
-            refreshKeyMappings()
-            AegisLogger.i(TAG, "Remapped assistant gestures to NONE for $source: keys=${changed.keys}")
-        }
     }
 
     fun triggerFindBeep(left: Boolean, right: Boolean, sendFirmware: Boolean = true) {
@@ -2413,7 +2266,7 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         sendCommand(QcyProtocol.createFitTestCommand(false))
     }
 
-    fun setTouchGesture(keyId: Int, functionId: Int, earbudName: String = "", gestureName: String = "") {
+    fun setTouchGesture(keyId: Int, functionId: Int) {
         if (!gateFeature(appContext.getString(R.string.gestures_title))) return
         _deviceState.update { current ->
             val newMap = current.keyMappings.toMutableMap()
@@ -2443,15 +2296,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
             // Fallback to framed 0x2B command if 0000000D is not exposed
             sendCommand(QcyProtocol.createKeyMappingCommand(keyId, functionId))
             scheduleStateVerification(QcyProtocol.CMD_KEY_FUNCTIONS)
-        }
-
-        val funcName = appContext.getString(GestureFunctions.functionList[functionId] ?: R.string.gesture_new_action)
-        if (earbudName.isNotEmpty() && gestureName.isNotEmpty()) {
-            com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                .announceKeyAction(earbudName, gestureName, funcName)
-        } else {
-            com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-                .speak(appContext.getString(R.string.voice_gesture_updated, funcName))
         }
     }
 
@@ -2527,8 +2371,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
         if (!gateFeature(appContext.getString(R.string.factory_reset))) return
         sendCommand(QcyProtocol.createFactoryResetCommand())
         sendCommand(QcyProtocol.createResetDefaultCommand())
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .speak(appContext.getString(R.string.voice_factory_reset_done))
     }
 
     fun renameDevice(newName: String) {
@@ -2547,8 +2389,6 @@ class BleConnectionManager private constructor(private val appContext: Context) 
                 Log.d(TAG, "setAlias reflection not supported: ${e.message}")
             }
         }
-        com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant.getInstance(appContext)
-            .speak(appContext.getString(R.string.voice_device_renamed, newName))
     }
 
     // --- Official QCY App Conflict Helpers & Device Unpair ---

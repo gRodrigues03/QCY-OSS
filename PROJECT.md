@@ -12,13 +12,12 @@
 ## 2. Mimari Haritası
 - `app/src/main/java/com/aegissoft/qcybutmod/core/`
   - `bluetooth/`: BLE GATT bağlantı havuzu, Wuqi SoC paket protokolü (`QcyProtocol`), reklam ayrıştırıcı (`BleAdvertisementParser`), pil doğruluk hattı (`BatteryTracker`).
-  - `audio/`: Aegis TTS sesli asistanı (`AegisVoiceAssistant`), seslendirme ayarları (`VoiceSettings`, `VoiceMessages`), ekolayzer parametreleri (`ParametricEq`), kulaklık konumu bulucu (`EarbudAudioLocator`), akustik uyum testi (`FitTestManager`).
-  - `translate/`: AI Canlı Çeviri motoru (`TranslationEngine`, `MlKitEngine`, `GeminiLiveEngine`, `LanguageCatalog`, `SpeechInput`, `TranslateSession`).
+  - `audio/`: Ekolayzer parametreleri (`ParametricEq`), kulaklık konumu bulucu (`EarbudAudioLocator`), akustik uyum testi (`FitTestManager`).
   - `models/`: Cihaz veritabanı (`ProductDatabase`), durum modelleri (`QcyDeviceModel`, `QcyBatteryInfo`, `GestureFunctions`).
   - `service/`: Kalıcı arka plan telemetri servisi (`QcyBackgroundService`), hızlı ayar kutucuğu (`QcyTileService`).
   - `utils/`: Adli seviye döngüsel bellek ve dosya loglayıcı (`AegisLogger`).
 - `app/src/main/java/com/aegissoft/qcybutmod/ui/`
-  - `screens/`: `HomeScreen`, `SettingsScreen`, `GestureScreen`, `EqualizerScreen`, `FitTestScreen`, `MultipointScreen`, `FindDeviceScreen`, `LiveTranslateScreen`.
+  - `screens/`: `HomeScreen`, `SettingsScreen`, `GestureScreen`, `EqualizerScreen`, `FitTestScreen`, `MultipointScreen`, `FindDeviceScreen`.
   - `components/`: `AegisCard`, `BatteryRing`, `InteractiveEqCurve`, `DeviceSelectionSheet`.
   - `theme/`: AMOLED uyumlu dinamik renk paletleri (`Color.kt`, `Theme.kt`).
 
@@ -30,6 +29,9 @@ adb shell am start -n com.aegissoft.qcybutmod.debug/com.aegissoft.qcybutmod.ui.M
 ```
 
 ## 4. Tamamlanan ve Canlı Doğrulanan İyileştirmeler (2026-11-01)
+
+> Bu bölüm ve sonraki tarihli notlar önceki sürümlere aittir. Uygulama içi seslendirme ve canlı çeviri daha sonra kaldırıldı.
+
 1. **Çift Seslendirme Çakışması Çözüldü:**
    - Kulaklığın dahili İngilizce istem sesi `0x1D` (Tone Volume) seviyesi 0'a çekilerek donanımsal olarak susturuldu.
    - Ayarlar ekranına Seslendirme Kaynağı seçici eklendi: `aegis (Türkçe)`, `Kulaklık (İngilizce)` ve `Kapalı`.

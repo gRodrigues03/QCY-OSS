@@ -67,9 +67,6 @@ class FitTestManager(
         val initialState = bleManager.deviceState.value
         gateFailureFor(initialState)?.let { failed ->
             _testState.value = failed.copy(reason = context.getString(R.string.fit_test_reconnect))
-            AegisVoiceAssistant.getInstance(context).speak(
-                context.getString(R.string.fit_test_reconnect)
-            )
             return
         }
 
@@ -148,19 +145,14 @@ class FitTestManager(
                         kind = FitTestError.LOW_CONFIDENCE
                     )
                     recordAction(false, context.getString(R.string.fit_test_weak_signal))
-                    AegisVoiceAssistant.getInstance(context).speak(context.getString(R.string.voice_fit_test_retry))
                 } else {
-                val passed = leftGood && rightGood
-                _testState.value = FitTestState.Completed(
-                    leftGood = leftGood,
-                    rightGood = rightGood,
-                    overallPassed = passed
-                )
-                recordAction(true, if (passed) context.getString(R.string.fit_test_good_seal) else context.getString(R.string.fit_test_weak_seal))
-                AegisVoiceAssistant.getInstance(context).speak(
-                    if (passed) context.getString(R.string.voice_fit_test_passed)
-                    else context.getString(R.string.voice_fit_test_failed)
-                )
+                    val passed = leftGood && rightGood
+                    _testState.value = FitTestState.Completed(
+                        leftGood = leftGood,
+                        rightGood = rightGood,
+                        overallPassed = passed
+                    )
+                    recordAction(true, if (passed) context.getString(R.string.fit_test_good_seal) else context.getString(R.string.fit_test_weak_seal))
                 }
             } catch (e: SecurityException) {
                 Log.e(TAG, "Microphone permission missing", e)
@@ -169,9 +161,6 @@ class FitTestManager(
                     kind = FitTestError.PERMISSION_DENIED
                 )
                 recordAction(false, context.getString(R.string.mic_permission_denied))
-                AegisVoiceAssistant.getInstance(context).speak(
-                    context.getString(R.string.voice_fit_test_permission)
-                )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
