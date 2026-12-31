@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.ui.screens
 
+import com.aegissoft.qcybutmod.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -142,7 +144,7 @@ fun FindDeviceScreen(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "Geri",
+                    contentDescription = stringResource(R.string.back),
                     tint = theme.primary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -150,13 +152,13 @@ fun FindDeviceScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
-                    text = "Kulaklıklarımı Bul",
+                    text = stringResource(R.string.feature_find_earphone),
                     color = TextPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "BLE RSSI Yakınlık Radarı & Bip Alarmı",
+                    text = stringResource(R.string.find_device_subtitle),
                     color = TextSecondary,
                     fontSize = 12.sp
                 )
@@ -198,8 +200,8 @@ fun FindDeviceScreen(
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     text = when {
-                        !isRssiValid -> "Bağlı Değil"
-                        else -> "%$rssiIntPercent ($displayRssi dBm)"
+                        !isRssiValid -> stringResource(R.string.disconnected)
+                        else -> stringResource(R.string.find_signal_readout, rssiIntPercent, displayRssi)
                     },
                     color = if (isRssiValid) theme.primary else DangerRed,
                     fontSize = 18.sp,
@@ -207,10 +209,10 @@ fun FindDeviceScreen(
                 )
                 Text(
                     text = when {
-                        !isRssiValid -> "Menzil Dışı"
-                        displayRssi >= -50 -> "Çok Yakın (< 1 metre)"
-                        displayRssi >= -70 -> "Aynı Odada (1 - 3 metre)"
-                        else -> "Uzak Sinyal (3+ metre)"
+                        !isRssiValid -> stringResource(R.string.find_out_of_range)
+                        displayRssi >= -50 -> stringResource(R.string.find_very_close)
+                        displayRssi >= -70 -> stringResource(R.string.find_same_room)
+                        else -> stringResource(R.string.find_far_away)
                     },
                     color = TextSecondary,
                     fontSize = 12.sp
@@ -236,13 +238,13 @@ fun FindDeviceScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = "Sinyal Şiddeti (Yakınlık • $displayRssi dBm)",
+                        text = stringResource(R.string.find_signal_strength, displayRssi),
                         color = TextSecondary,
                         fontSize = 12.sp
                     )
                 }
                 Text(
-                    text = "%$rssiIntPercent",
+                    text = stringResource(R.string.percentage, rssiIntPercent),
                     color = theme.primary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp
@@ -273,7 +275,7 @@ fun FindDeviceScreen(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Yüksek Sesli Bip Alarmı",
+                    text = stringResource(R.string.find_alarm_title),
                     color = TextPrimary,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
@@ -281,7 +283,7 @@ fun FindDeviceScreen(
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Kulaklık takılıyken alarmı açmayın, işitmeye zarar verebilir.",
+                text = stringResource(R.string.find_alarm_safety),
                 color = WarningAmber,
                 fontSize = 11.sp
             )
@@ -301,9 +303,9 @@ fun FindDeviceScreen(
                             label = {
                                 Text(
                                     text = when (p) {
-                                        FindPattern.CONTINUOUS -> "Sürekli"
-                                        FindPattern.DOUBLE -> "İkili"
-                                        FindPattern.TRIPLE -> "Üçlü"
+                                        FindPattern.CONTINUOUS -> stringResource(R.string.find_pattern_continuous)
+                                        FindPattern.DOUBLE -> stringResource(R.string.find_pattern_double)
+                                        FindPattern.TRIPLE -> stringResource(R.string.find_pattern_triple)
                                     },
                                     fontSize = 11.sp
                                 )
@@ -338,7 +340,7 @@ fun FindDeviceScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (isLeftBeeping) "Sol Durdur" else "Sol Kulaklık",
+                        text = if (isLeftBeeping) stringResource(R.string.find_stop_left) else stringResource(R.string.left_earbud),
                         color = if (isLeftBeeping) Color.White else TextPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
@@ -363,7 +365,7 @@ fun FindDeviceScreen(
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = if (isRightBeeping) "Sağ Durdur" else "Sağ Kulaklık",
+                        text = if (isRightBeeping) stringResource(R.string.find_stop_right) else stringResource(R.string.right_earbud),
                         color = if (isRightBeeping) Color.White else TextPrimary,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold
@@ -393,7 +395,7 @@ fun FindDeviceScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Kademeli Ses: %$gainPct ${if (gainPct >= 100) "(Maksimum Düzey)" else "(Kademeli Yükseliyor...)"}",
+                            text = stringResource(R.string.find_alarm_volume, gainPct, stringResource(if (gainPct >= 100) R.string.find_volume_max else R.string.find_volume_rising)),
                             color = theme.primary,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold
@@ -408,7 +410,7 @@ fun FindDeviceScreen(
                         .height(42.dp),
                     shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text(text = "Tüm Alarmları Sustur", color = DangerRed, fontSize = 12.sp)
+                    Text(text = stringResource(R.string.find_stop_all), color = DangerRed, fontSize = 12.sp)
                 }
             }
         }

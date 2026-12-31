@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.translate
 
+import com.aegissoft.qcybutmod.R
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,7 @@ class GeminiLiveEngine(private val context: Context) : TranslationEngine {
         }
     }
 
-    override val engineName: String = "Google Gemini Live AI (Bulut)"
+    override val engineName: String = context.getString(R.string.translation_engine_gemini_name)
     override val isOffline: Boolean = false
 
     private val httpClient: OkHttpClient = OkHttpClient.Builder()
@@ -43,7 +44,7 @@ class GeminiLiveEngine(private val context: Context) : TranslationEngine {
     override suspend fun prepare(sourceLang: SupportedLanguage, targetLang: SupportedLanguage): PrepareState {
         val apiKey = getApiKey(context)
         if (apiKey.isBlank()) {
-            return PrepareState.Error("Gemini API anahtarı ayarlanmamış. Lütfen Ayarlar bölümünden anahtarınızı kaydedin.")
+            return PrepareState.Error(context.getString(R.string.translation_gemini_key_missing))
         }
         return PrepareState.Ready
     }
@@ -55,12 +56,12 @@ class GeminiLiveEngine(private val context: Context) : TranslationEngine {
     ): String = withContext(Dispatchers.IO) {
         val apiKey = getApiKey(context)
         if (apiKey.isBlank()) {
-            throw IllegalStateException("Gemini API anahtarı bulunamadı. Lütfen Ayarlar'dan ekleyin.")
+            throw IllegalStateException(context.getString(R.string.translation_gemini_key_missing))
         }
 
         val prompt = "You are an ultra-fast, direct speech translator for smart earbuds. " +
-                "Translate the following spoken message from ${sourceLang.nameTr} (${sourceLang.code}) " +
-                "into ${targetLang.nameTr} (${targetLang.code}). " +
+                "Translate the following spoken message from ${sourceLang.displayName} (${sourceLang.code}) " +
+                "into ${targetLang.displayName} (${targetLang.code}). " +
                 "Rules: Output ONLY the translated phrase with natural spoken tone, no notes, no explanations, no quotes.\n\n" +
                 "Text: $text"
 
@@ -95,7 +96,7 @@ class GeminiLiveEngine(private val context: Context) : TranslationEngine {
                 val responseStr = response.body?.string() ?: ""
                 if (!response.isSuccessful) {
                     Log.e(TAG, "Gemini API error code ${response.code}: $responseStr")
-                    throw IllegalStateException("Gemini hatası: HTTP ${response.code}")
+                    throw IllegalStateException(context.getString(R.string.translation_gemini_http_error, response.code))
                 }
 
                 val root = JSONObject(responseStr)

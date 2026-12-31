@@ -431,7 +431,8 @@ object QcyProtocol {
         val mac: String,
         val name: String,
         val isConnected: Boolean,
-        val isAudioActive: Boolean
+        val isAudioActive: Boolean,
+        val isLocalPrimary: Boolean = false
     )
 
     fun parsePairPhoneList(payload: ByteArray): List<ConnectedPhone> {
@@ -452,13 +453,13 @@ object QcyProtocol {
                 val nameStr = try {
                     String(payload, offset + 8, nameEnd - (offset + 8), Charsets.UTF_8).trim()
                 } catch (e: Exception) {
-                    "Cihaz ($macStr)"
+                    ""
                 }
                 val isConn = (status == 2 || status == 3)
                 list.add(
                     ConnectedPhone(
                         mac = macStr,
-                        name = if (nameStr.isNotEmpty()) nameStr else "Cihaz ($macStr)",
+                        name = nameStr,
                         isConnected = isConn,
                         isAudioActive = (status == 3)
                     )

@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.translate
 
+import com.aegissoft.qcybutmod.R
 import android.content.Context
 import android.util.Log
 import com.aegissoft.qcybutmod.core.audio.AegisVoiceAssistant
@@ -24,9 +25,9 @@ data class TranscriptItem(
     val isFromHeadsetMic: Boolean = false
 )
 
-enum class EngineType(val title: String, val subtitle: String) {
-    OFFLINE_MLKIT("ML Kit (Cihaz İçi)", "İnternet gerektirmez, tamamen çevrimdışı ve gizlilik odaklı"),
-    GEMINI_CLOUD("Gemini AI (Bulut)", "Yüksek doğruluklu LLM çevirisi, internet ve API anahtarı gerektirir")
+enum class EngineType(val titleRes: Int, val subtitleRes: Int) {
+    OFFLINE_MLKIT(R.string.translation_engine_offline, R.string.translation_engine_offline_description),
+    GEMINI_CLOUD(R.string.translation_engine_cloud, R.string.translation_engine_cloud_description)
 }
 
 data class TranslateUiState(
@@ -56,7 +57,7 @@ class TranslateSession(private val context: Context) {
     val journal: TranslateJournalStore = TranslateJournalStore.default(context)
 
     private val scope = CoroutineScope(Dispatchers.Main + Job())
-    private val mlKitEngine = MlKitEngine()
+    private val mlKitEngine = MlKitEngine(context)
     private val geminiEngine = GeminiLiveEngine(context)
     private val speechInput = SpeechInput(context)
     private val voiceAssistant = AegisVoiceAssistant.getInstance(context)
@@ -277,7 +278,7 @@ class TranslateSession(private val context: Context) {
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Translation processing failed", e)
-                _uiState.update { it.copy(errorMessage = "Çeviri hatası: ${e.message}") }
+                _uiState.update { it.copy(errorMessage = context.getString(R.string.translation_error, e.localizedMessage.orEmpty())) }
             }
         }
     }

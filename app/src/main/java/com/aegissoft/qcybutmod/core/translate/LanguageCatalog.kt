@@ -1,81 +1,84 @@
 package com.aegissoft.qcybutmod.core.translate
 
 import android.content.Context
+import java.util.Locale
 import com.google.mlkit.nl.translate.TranslateLanguage
 
 data class SupportedLanguage(
     val code: String,          // BCP-47 / ML Kit code
-    val nameTr: String,        // Turkish display name
     val nativeName: String,    // Native language display name
     val flag: String           // Country flag representation or symbol
-)
+) {
+    val displayName: String
+        get() = Locale.forLanguageTag(code).getDisplayLanguage(Locale.ENGLISH)
+}
 
 object LanguageCatalog {
     private const val PREFS_NAME = "qcy_translate_prefs"
     private const val KEY_FAVORITES = "favorite_languages"
 
     val ALL_LANGUAGES: List<SupportedLanguage> = listOf(
-        SupportedLanguage(TranslateLanguage.TURKISH, "Türkçe", "Türkçe", "🇹🇷"),
-        SupportedLanguage(TranslateLanguage.ENGLISH, "İngilizce", "English", "🇬🇧"),
-        SupportedLanguage(TranslateLanguage.GERMAN, "Almanca", "Deutsch", "🇩🇪"),
-        SupportedLanguage(TranslateLanguage.FRENCH, "Fransızca", "Français", "🇫🇷"),
-        SupportedLanguage(TranslateLanguage.SPANISH, "İspanyolca", "Español", "🇪🇸"),
-        SupportedLanguage(TranslateLanguage.ITALIAN, "İtalyanca", "Italiano", "🇮🇹"),
-        SupportedLanguage(TranslateLanguage.RUSSIAN, "Rusça", "Русский", "🇷🇺"),
-        SupportedLanguage(TranslateLanguage.ARABIC, "Arapça", "العربية", "🇸🇦"),
-        SupportedLanguage(TranslateLanguage.JAPANESE, "Japonca", "日本語", "🇯🇵"),
-        SupportedLanguage(TranslateLanguage.KOREAN, "Korece", "한국어", "🇰🇷"),
-        SupportedLanguage(TranslateLanguage.CHINESE, "Çince", "中文", "🇨🇳"),
-        SupportedLanguage(TranslateLanguage.PORTUGUESE, "Portekizce", "Português", "🇵🇹"),
-        SupportedLanguage(TranslateLanguage.DUTCH, "Felemenkçe", "Nederlands", "🇳🇱"),
-        SupportedLanguage(TranslateLanguage.POLISH, "Lehçe", "Polski", "🇵🇱"),
-        SupportedLanguage(TranslateLanguage.UKRAINIAN, "Ukraynaca", "Українська", "🇺🇦"),
-        SupportedLanguage(TranslateLanguage.GREEK, "Yunanca", "Ελληνικά", "🇬🇷"),
-        SupportedLanguage(TranslateLanguage.SWEDISH, "İsveççe", "Svenska", "🇸🇪"),
-        SupportedLanguage(TranslateLanguage.NORWEGIAN, "Norveççe", "Norsk", "🇳🇴"),
-        SupportedLanguage(TranslateLanguage.DANISH, "Danca", "Dansk", "🇩🇰"),
-        SupportedLanguage(TranslateLanguage.FINNISH, "Fince", "Suomi", "🇫🇮"),
-        SupportedLanguage(TranslateLanguage.CZECH, "Çekçe", "Čeština", "🇨🇿"),
-        SupportedLanguage(TranslateLanguage.HUNGARIAN, "Macarca", "Magyar", "🇭🇺"),
-        SupportedLanguage(TranslateLanguage.ROMANIAN, "Romence", "Română", "🇷🇴"),
-        SupportedLanguage(TranslateLanguage.BULGARIAN, "Bulgarca", "Български", "🇧🇬"),
-        SupportedLanguage(TranslateLanguage.CROATIAN, "Hırvatça", "Hrvatski", "🇭🇷"),
-        SupportedLanguage(TranslateLanguage.SLOVAK, "Slovakça", "Slovenčina", "🇸🇰"),
-        SupportedLanguage(TranslateLanguage.SLOVENIAN, "Slovence", "Slovenščina", "🇸🇮"),
-        SupportedLanguage(TranslateLanguage.HINDI, "Hintçe", "हिन्दी", "🇮🇳"),
-        SupportedLanguage(TranslateLanguage.INDONESIAN, "Endonezce", "Bahasa Indonesia", "🇮🇩"),
-        SupportedLanguage(TranslateLanguage.MALAY, "Malayca", "Bahasa Melayu", "🇲🇾"),
-        SupportedLanguage(TranslateLanguage.THAI, "Tayca", "ไทย", "🇹🇭"),
-        SupportedLanguage(TranslateLanguage.VIETNAMESE, "Vietnamca", "Tiếng Việt", "🇻🇳"),
-        SupportedLanguage(TranslateLanguage.HEBREW, "İbranice", "עברית", "🇮🇱"),
-        SupportedLanguage(TranslateLanguage.PERSIAN, "Farsça", "فارسی", "🇮🇷"),
-        SupportedLanguage(TranslateLanguage.URDU, "Urduca", "اردو", "🇵🇰"),
-        SupportedLanguage(TranslateLanguage.BENGALI, "Bengalce", "বাংলা", "🇧🇩"),
-        SupportedLanguage(TranslateLanguage.CATALAN, "Katalanca", "Català", "🇪🇸"),
-        SupportedLanguage(TranslateLanguage.ALBANIAN, "Arnavutça", "Shqip", "🇦🇱"),
-        SupportedLanguage(TranslateLanguage.ESTONIAN, "Estonca", "Eesti", "🇪🇪"),
-        SupportedLanguage(TranslateLanguage.LATVIAN, "Letonca", "Latviešu", "🇱🇻"),
-        SupportedLanguage(TranslateLanguage.LITHUANIAN, "Litvanca", "Lietuvių", "🇱🇹"),
-        SupportedLanguage(TranslateLanguage.MACEDONIAN, "Makedonca", "Македонски", "🇲🇰"),
-        SupportedLanguage(TranslateLanguage.BELARUSIAN, "Belarusça", "Беларуская", "🇧🇾"),
-        SupportedLanguage(TranslateLanguage.GEORGIAN, "Gürcüce", "ქართული", "🇬🇪"),
-        SupportedLanguage(TranslateLanguage.IRISH, "İrlandaca", "Gaeilge", "🇮🇪"),
-        SupportedLanguage(TranslateLanguage.ICELANDIC, "İzlandaca", "Íslenska", "🇮🇸"),
-        SupportedLanguage(TranslateLanguage.AFRIKAANS, "Afrikaanca", "Afrikaans", "🇿🇦"),
-        SupportedLanguage(TranslateLanguage.SWAHILI, "Svahili", "Kiswahili", "🇰🇪"),
-        SupportedLanguage(TranslateLanguage.TAGALOG, "Tagalog", "Tagalog", "🇵🇭"),
-        SupportedLanguage(TranslateLanguage.WELSH, "Galce", "Cymraeg", "🏴󠁧󠁢󠁷󠁬󠁳󠁿"),
-        SupportedLanguage(TranslateLanguage.GALICIAN, "Galiçyaca", "Galego", "🇪🇸"),
-        SupportedLanguage(TranslateLanguage.GUJARATI, "Guceratça", "ગુજરાતી", "🇮🇳"),
-        SupportedLanguage(TranslateLanguage.KANNADA, "Kannada", "ಕನ್ನಡ", "🇮🇳"),
-        SupportedLanguage(TranslateLanguage.MARATHI, "Marathi", "मराठी", "🇮🇳"),
-        SupportedLanguage(TranslateLanguage.TAMIL, "Tamilce", "தமிழ்", "🇮🇳"),
-        SupportedLanguage(TranslateLanguage.TELUGU, "Telugu", "తెలుగు", "🇮🇳"),
+        SupportedLanguage(TranslateLanguage.TURKISH, "Türkçe", "🇹🇷"),
+        SupportedLanguage(TranslateLanguage.ENGLISH, "English", "🇬🇧"),
+        SupportedLanguage(TranslateLanguage.GERMAN, "Deutsch", "🇩🇪"),
+        SupportedLanguage(TranslateLanguage.FRENCH, "Français", "🇫🇷"),
+        SupportedLanguage(TranslateLanguage.SPANISH, "Español", "🇪🇸"),
+        SupportedLanguage(TranslateLanguage.ITALIAN, "Italiano", "🇮🇹"),
+        SupportedLanguage(TranslateLanguage.RUSSIAN, "Русский", "🇷🇺"),
+        SupportedLanguage(TranslateLanguage.ARABIC, "العربية", "🇸🇦"),
+        SupportedLanguage(TranslateLanguage.JAPANESE, "日本語", "🇯🇵"),
+        SupportedLanguage(TranslateLanguage.KOREAN, "한국어", "🇰🇷"),
+        SupportedLanguage(TranslateLanguage.CHINESE, "中文", "🇨🇳"),
+        SupportedLanguage(TranslateLanguage.PORTUGUESE, "Português", "🇵🇹"),
+        SupportedLanguage(TranslateLanguage.DUTCH, "Nederlands", "🇳🇱"),
+        SupportedLanguage(TranslateLanguage.POLISH, "Polski", "🇵🇱"),
+        SupportedLanguage(TranslateLanguage.UKRAINIAN, "Українська", "🇺🇦"),
+        SupportedLanguage(TranslateLanguage.GREEK, "Ελληνικά", "🇬🇷"),
+        SupportedLanguage(TranslateLanguage.SWEDISH, "Svenska", "🇸🇪"),
+        SupportedLanguage(TranslateLanguage.NORWEGIAN, "Norsk", "🇳🇴"),
+        SupportedLanguage(TranslateLanguage.DANISH, "Dansk", "🇩🇰"),
+        SupportedLanguage(TranslateLanguage.FINNISH, "Suomi", "🇫🇮"),
+        SupportedLanguage(TranslateLanguage.CZECH, "Čeština", "🇨🇿"),
+        SupportedLanguage(TranslateLanguage.HUNGARIAN, "Magyar", "🇭🇺"),
+        SupportedLanguage(TranslateLanguage.ROMANIAN, "Română", "🇷🇴"),
+        SupportedLanguage(TranslateLanguage.BULGARIAN, "Български", "🇧🇬"),
+        SupportedLanguage(TranslateLanguage.CROATIAN, "Hrvatski", "🇭🇷"),
+        SupportedLanguage(TranslateLanguage.SLOVAK, "Slovenčina", "🇸🇰"),
+        SupportedLanguage(TranslateLanguage.SLOVENIAN, "Slovenščina", "🇸🇮"),
+        SupportedLanguage(TranslateLanguage.HINDI, "हिन्दी", "🇮🇳"),
+        SupportedLanguage(TranslateLanguage.INDONESIAN, "Bahasa Indonesia", "🇮🇩"),
+        SupportedLanguage(TranslateLanguage.MALAY, "Bahasa Melayu", "🇲🇾"),
+        SupportedLanguage(TranslateLanguage.THAI, "ไทย", "🇹🇭"),
+        SupportedLanguage(TranslateLanguage.VIETNAMESE, "Tiếng Việt", "🇻🇳"),
+        SupportedLanguage(TranslateLanguage.HEBREW, "עברית", "🇮🇱"),
+        SupportedLanguage(TranslateLanguage.PERSIAN, "فارسی", "🇮🇷"),
+        SupportedLanguage(TranslateLanguage.URDU, "اردو", "🇵🇰"),
+        SupportedLanguage(TranslateLanguage.BENGALI, "বাংলা", "🇧🇩"),
+        SupportedLanguage(TranslateLanguage.CATALAN, "Català", "🇪🇸"),
+        SupportedLanguage(TranslateLanguage.ALBANIAN, "Shqip", "🇦🇱"),
+        SupportedLanguage(TranslateLanguage.ESTONIAN, "Eesti", "🇪🇪"),
+        SupportedLanguage(TranslateLanguage.LATVIAN, "Latviešu", "🇱🇻"),
+        SupportedLanguage(TranslateLanguage.LITHUANIAN, "Lietuvių", "🇱🇹"),
+        SupportedLanguage(TranslateLanguage.MACEDONIAN, "Македонски", "🇲🇰"),
+        SupportedLanguage(TranslateLanguage.BELARUSIAN, "Беларуская", "🇧🇾"),
+        SupportedLanguage(TranslateLanguage.GEORGIAN, "ქართული", "🇬🇪"),
+        SupportedLanguage(TranslateLanguage.IRISH, "Gaeilge", "🇮🇪"),
+        SupportedLanguage(TranslateLanguage.ICELANDIC, "Íslenska", "🇮🇸"),
+        SupportedLanguage(TranslateLanguage.AFRIKAANS, "Afrikaans", "🇿🇦"),
+        SupportedLanguage(TranslateLanguage.SWAHILI, "Kiswahili", "🇰🇪"),
+        SupportedLanguage(TranslateLanguage.TAGALOG, "Tagalog", "🇵🇭"),
+        SupportedLanguage(TranslateLanguage.WELSH, "Cymraeg", "🏴󠁧󠁢󠁷󠁬󠁳󠁿"),
+        SupportedLanguage(TranslateLanguage.GALICIAN, "Galego", "🇪🇸"),
+        SupportedLanguage(TranslateLanguage.GUJARATI, "ગુજરાતી", "🇮🇳"),
+        SupportedLanguage(TranslateLanguage.KANNADA, "ಕನ್ನಡ", "🇮🇳"),
+        SupportedLanguage(TranslateLanguage.MARATHI, "मराठी", "🇮🇳"),
+        SupportedLanguage(TranslateLanguage.TAMIL, "தமிழ்", "🇮🇳"),
+        SupportedLanguage(TranslateLanguage.TELUGU, "తెలుగు", "🇮🇳"),
         // Official ML Kit list (developers.google.com/ml-kit/language/translation/
         // translation-language-support) has 59 languages — these two completed it
-        SupportedLanguage(TranslateLanguage.HAITIAN_CREOLE, "Haiti Kreyolu", "Kreyòl ayisyen", "🇭🇹"),
-        SupportedLanguage(TranslateLanguage.MALTESE, "Maltaca", "Malti", "🇲🇹"),
-        SupportedLanguage(TranslateLanguage.ESPERANTO, "Esperanto", "Esperanto", "🌐")
+        SupportedLanguage(TranslateLanguage.HAITIAN_CREOLE, "Kreyòl ayisyen", "🇭🇹"),
+        SupportedLanguage(TranslateLanguage.MALTESE, "Malti", "🇲🇹"),
+        SupportedLanguage(TranslateLanguage.ESPERANTO, "Esperanto", "🌐")
     )
 
     val DEFAULT_SOURCE: SupportedLanguage = ALL_LANGUAGES.first { it.code == TranslateLanguage.TURKISH }

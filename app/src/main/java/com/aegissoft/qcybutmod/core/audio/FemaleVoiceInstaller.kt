@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.audio
 
+import com.aegissoft.qcybutmod.R
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -58,16 +59,16 @@ object FemaleVoiceInstaller {
         return runCatching {
             val intent = intentFor(step)
             context.startActivity(
-                if (step.startsWith("market:")) Intent.createChooser(intent, "Uygulama seçin") else intent
+                if (step.startsWith("market:")) Intent.createChooser(intent, context.getString(R.string.choose_app)) else intent
             )
             true
         }.getOrDefault(false)
     }
 
     /** Elle takip için 3 satır kılavuz (TTS ayarları ekranı hedeflenirse gösterilir). */
-    val guidance: List<String> = listOf(
-        "Google TTS (Metin okuma) motorunu seçin",
-        "Ses verilerini yükle → Türkçe → Kadın sesi indirin",
-        "Uygulamaya dönünce kart hazır görünmelidir"
+    val guidance: List<Int> = listOf(
+        R.string.voice_install_engine,
+        R.string.voice_install_data,
+        R.string.voice_install_return
     )
 }

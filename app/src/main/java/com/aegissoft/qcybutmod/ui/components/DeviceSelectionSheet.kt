@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.ui.components
 
+import com.aegissoft.qcybutmod.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -140,15 +142,15 @@ fun DeviceSelectionSheet(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "Kulaklık ve Cihazlar",
+                            text = stringResource(R.string.device_picker_title),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp
                         )
                         val reachableCount = displayDevices.count { it.isReachable || isDeviceConnected(it) }
                         Text(
-                            text = if (isScanning) "Çevredeki açık kulaklıklar taranıyor..."
-                            else "${displayDevices.size} kayıtlı aygıt • $reachableCount aktif/erişilebilir",
+                            text = if (isScanning) stringResource(R.string.device_picker_scanning)
+                            else stringResource(R.string.device_picker_device_counts, displayDevices.size, reachableCount),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -164,7 +166,7 @@ fun DeviceSelectionSheet(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = "Kapat",
+                        contentDescription = stringResource(R.string.close),
                         tint = TextSecondary,
                         modifier = Modifier.size(18.dp)
                     )
@@ -197,14 +199,14 @@ fun DeviceSelectionSheet(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = if (isScanning) "QCY Kulaklıkları Taranıyor..." else "Kayıtlı QCY Kulaklık Bulunamadı",
+                            text = if (isScanning) stringResource(R.string.scanning) else stringResource(R.string.device_picker_empty),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Kulaklığınızın kutusunu açın veya telefonunuzun Bluetooth ayarlarından eşleyin.",
+                            text = stringResource(R.string.device_picker_pairing_hint),
                             color = TextSecondary,
                             fontSize = 12.sp,
                             lineHeight = 16.sp
@@ -294,14 +296,17 @@ fun DeviceSelectionSheet(
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         val statusText = when {
-                                            isConnected -> "Bağlı • Aktif Kontrol"
-                                            isThisDeviceConnecting -> "Erişim kontrol ediliyor & bağlanıyor..."
+                                            isConnected -> stringResource(R.string.device_picker_connected_detail)
+                                            isThisDeviceConnecting -> stringResource(R.string.device_picker_connecting_detail)
                                             isOnline -> {
-                                                val rssiPart = if (dev.rssi in -99..-15) " • ${dev.rssi} dBm" else ""
-                                                "Açık • Bağlanabilir$rssiPart"
+                                                if (dev.rssi in -99..-15) {
+                                                    stringResource(R.string.device_picker_reachable_rssi, dev.rssi)
+                                                } else {
+                                                    stringResource(R.string.device_picker_reachable)
+                                                }
                                             }
-                                            dev.isBonded -> "Kayıtlı • Kutu Kapalı / Menzil Dışı"
-                                            else -> "Bulundu"
+                                            dev.isBonded -> stringResource(R.string.device_picker_out_of_range)
+                                            else -> stringResource(R.string.device_picker_found)
                                         }
                                         Text(
                                             text = statusText,
@@ -329,7 +334,7 @@ fun DeviceSelectionSheet(
                                                         color = theme.primary.copy(alpha = 0.15f)
                                                     ) {
                                                         Text(
-                                                            text = "L: %${dev.battery.leftLevel}",
+                                                            text = stringResource(R.string.battery_left_short, dev.battery.leftLevel),
                                                             color = theme.primary,
                                                             fontSize = 10.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -343,7 +348,7 @@ fun DeviceSelectionSheet(
                                                         color = theme.primary.copy(alpha = 0.15f)
                                                     ) {
                                                         Text(
-                                                            text = "R: %${dev.battery.rightLevel}",
+                                                            text = stringResource(R.string.battery_right_short, dev.battery.rightLevel),
                                                             color = theme.primary,
                                                             fontSize = 10.sp,
                                                             fontWeight = FontWeight.Bold,
@@ -357,7 +362,7 @@ fun DeviceSelectionSheet(
                                                         color = DarkSurface
                                                     ) {
                                                         Text(
-                                                            text = "Kutu: %${dev.battery.caseLevel}",
+                                                            text = stringResource(R.string.battery_case_short, dev.battery.caseLevel),
                                                             color = TextSecondary,
                                                             fontSize = 10.sp,
                                                             fontWeight = FontWeight.SemiBold,
@@ -394,7 +399,7 @@ fun DeviceSelectionSheet(
                                             )
                                             Spacer(modifier = Modifier.width(6.dp))
                                             Text(
-                                                text = "Bağlı",
+                                                text = stringResource(R.string.connected),
                                                 color = theme.primary,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Bold
@@ -418,7 +423,7 @@ fun DeviceSelectionSheet(
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
                                                 Text(
-                                                    text = "Bağlanıyor...",
+                                                    text = stringResource(R.string.connecting),
                                                     color = theme.primary,
                                                     fontSize = 11.sp,
                                                     fontWeight = FontWeight.Bold
@@ -437,7 +442,7 @@ fun DeviceSelectionSheet(
                                             contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                                         ) {
                                             Text(
-                                                text = "Bağlan",
+                                                text = stringResource(R.string.connect),
                                                 color = OledBlack,
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold
@@ -455,7 +460,7 @@ fun DeviceSelectionSheet(
                                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
                                         ) {
                                             Text(
-                                                text = "Kapalı / Ara",
+                                                text = stringResource(R.string.device_picker_off_scan),
                                                 color = TextTertiary,
                                                 fontSize = 11.sp,
                                                 fontWeight = FontWeight.Medium
@@ -496,7 +501,7 @@ fun DeviceSelectionSheet(
                 )
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = if (isScanning) "Taramayı Durdur" else "Yeni Cihazları Tara",
+                    text = if (isScanning) stringResource(R.string.device_picker_stop_scan) else stringResource(R.string.device_picker_scan),
                     color = if (isScanning) theme.primary else OledBlack,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp

@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.ui.screens
 
+import com.aegissoft.qcybutmod.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -64,7 +66,7 @@ fun SettingsScreen(
         modelMenuExpanded = false
         Toast.makeText(
             context,
-            if (id == null) "Otomatik model algılama" else "Model: ${ProductDatabase.getProduct(id).title}",
+            if (id == null) context.getString(R.string.device_model_auto_enabled) else context.getString(R.string.device_model_selected, ProductDatabase.getProduct(id).title),
             Toast.LENGTH_SHORT
         ).show()
     }
@@ -94,7 +96,7 @@ fun SettingsScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ArrowBack,
-                        contentDescription = "Geri",
+                        contentDescription = stringResource(R.string.back),
                         tint = theme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -102,13 +104,13 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "Ayarlar & Özelleştirme",
+                        text = stringResource(R.string.settings_title),
                         color = TextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "aegis görünüm, donanım tonları ve aygıt yönetimi",
+                        text = stringResource(R.string.settings_subtitle),
                         color = TextSecondary,
                         fontSize = 12.sp
                     )
@@ -128,14 +130,14 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "aegis Surface & Material You Teması",
+                        text = stringResource(R.string.settings_theme_title),
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     )
                 }
                 Text(
-                    text = "OLED siyah zemin üzerinde özel aegis renkleri ve cihazın duvar kağıdıyla uyumlu Material You dinamik tema",
+                    text = stringResource(R.string.settings_theme_description),
                     color = TextSecondary,
                     fontSize = 12.sp,
                     modifier = Modifier.padding(top = 2.dp)
@@ -173,7 +175,7 @@ fun SettingsScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = currentTheme.title,
+                                    text = stringResource(currentTheme.titleRes),
                                     color = TextPrimary,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 13.sp,
@@ -181,14 +183,14 @@ fun SettingsScreen(
                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                                 )
                                 Text(
-                                    text = "Temayı değiştirmek için dokunun",
+                                    text = stringResource(R.string.settings_theme_hint),
                                     color = TextTertiary,
                                     fontSize = 11.sp
                                 )
                             }
                             Icon(
                                 imageVector = if (themeMenuExpanded) Icons.Rounded.KeyboardArrowUp else Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = "Menüyü Aç",
+                                contentDescription = stringResource(R.string.open_menu),
                                 tint = theme.primary,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -215,7 +217,7 @@ fun SettingsScreen(
                                         )
                                         Spacer(modifier = Modifier.width(10.dp))
                                         Text(
-                                            text = themeOption.title,
+                                            text = stringResource(themeOption.titleRes),
                                             color = if (isSelected) themeOption.primary else TextPrimary,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
                                             fontSize = 13.sp
@@ -314,7 +316,7 @@ fun SettingsScreen(
                     onDispose { lifecycleOwner?.lifecycle?.removeObserver(observer) }
                 }
                 // Her recomposition'da taze sorgulanır (async TTS init + dönüş + cinsiyet değişimi)
-                val femaleVoiceReady = remember(resumeTick) { voiceAssistant.hasFemaleTurkishVoice() }
+                val femaleVoiceReady = remember(resumeTick) { voiceAssistant.hasFemaleEnglishVoice() }
 
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Row(
@@ -330,14 +332,14 @@ fun SettingsScreen(
                         Spacer(modifier = Modifier.width(10.dp))
                         Column {
                             Text(
-                                text = "Sesli Bildirim ve Anons Kaynağı",
+                                text = stringResource(R.string.voice_source_title),
                                 color = TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = "Mod geçişleri ve sistem bildirimleri seslendirme tercihi",
+                                text = stringResource(R.string.voice_source_description),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
@@ -370,7 +372,7 @@ fun SettingsScreen(
                                             voiceSource = src
                                             bleManager.applyVoiceSource(src)
                                             if (src == VoiceSource.AEGIS_TR) {
-                                                voiceAssistant.speak("aegis Türkçe sesli bildirim devrede")
+                                                voiceAssistant.speak(context.getString(R.string.voice_enabled_announcement))
                                             }
                                         }
                                         .padding(12.dp),
@@ -379,14 +381,14 @@ fun SettingsScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = src.title,
+                                            text = stringResource(src.titleRes),
                                             color = if (isSelected) theme.primary else TextPrimary,
                                             fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
                                             fontSize = 13.sp
                                         )
                                         Spacer(modifier = Modifier.height(2.dp))
                                         Text(
-                                            text = src.subtitle,
+                                            text = stringResource(src.subtitleRes),
                                             color = TextSecondary,
                                             fontSize = 10.5.sp
                                         )
@@ -417,13 +419,13 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Konuşma Hızı",
+                                text = stringResource(R.string.voice_speech_rate),
                                 color = TextPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = "%.2fx".format(ttsRate),
+                                text = stringResource(R.string.voice_speech_rate_value, ttsRate),
                                 color = theme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -448,13 +450,13 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Ses Düzeyi",
+                                text = stringResource(R.string.voice_volume),
                                 color = TextPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
                             )
                             Text(
-                                text = "%${(ttsVolume * 100).toInt()}",
+                                text = stringResource(R.string.percentage, (ttsVolume * 100).toInt()),
                                 color = theme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Bold
@@ -480,7 +482,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = "Ses Cinsi",
+                                text = stringResource(R.string.voice_gender),
                                 color = TextPrimary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium
@@ -495,7 +497,7 @@ fun SettingsScreen(
                                         voiceAssistant.applySpeechSettings()
                                         voiceAssistant.testSpeech()
                                     },
-                                    label = { Text("Kadın", fontSize = 11.sp) },
+                                    label = { Text(stringResource(R.string.voice_female), fontSize = 11.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         containerColor = Color.Transparent,
                                         selectedContainerColor = theme.primary.copy(alpha = 0.10f)
@@ -511,7 +513,7 @@ fun SettingsScreen(
                                         voiceAssistant.applySpeechSettings()
                                         voiceAssistant.testSpeech()
                                     },
-                                    label = { Text("Erkek", fontSize = 11.sp) },
+                                    label = { Text(stringResource(R.string.voice_male), fontSize = 11.sp) },
                                     colors = FilterChipDefaults.filterChipColors(
                                         containerColor = Color.Transparent,
                                         selectedContainerColor = theme.primary.copy(alpha = 0.10f)
@@ -538,7 +540,7 @@ fun SettingsScreen(
                                         )
                                         Spacer(modifier = Modifier.width(8.dp))
                                         Text(
-                                            text = "Türkçe kadın sesi yüklü değil",
+                                            text = stringResource(R.string.voice_female_missing),
                                             color = TextPrimary,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold,
@@ -548,7 +550,7 @@ fun SettingsScreen(
                                     Spacer(modifier = Modifier.height(6.dp))
                                     FemaleVoiceInstaller.guidance.forEach { line ->
                                         Text(
-                                            text = "• $line",
+                                            text = stringResource(R.string.voice_install_step, stringResource(line)),
                                             color = TextTertiary,
                                             fontSize = 10.sp,
                                             lineHeight = 14.sp
@@ -557,7 +559,7 @@ fun SettingsScreen(
                                     if (gender == "female") {
                                         Spacer(modifier = Modifier.height(4.dp))
                                         Text(
-                                            text = "Ses paketi gelene kadar kadın ses perdesi simülasyonla çalışır (1.35×).",
+                                            text = stringResource(R.string.voice_female_fallback),
                                             color = WarningAmber,
                                             fontSize = 10.sp,
                                             lineHeight = 14.sp
@@ -573,7 +575,7 @@ fun SettingsScreen(
                                             if (!ok) {
                                                 Toast.makeText(
                                                     context,
-                                                    "Ses paketi ekranı açılamadı — Google TTS kurulu değil.",
+                                                    context.getString(R.string.voice_install_unavailable),
                                                     Toast.LENGTH_LONG
                                                 ).show()
                                             }
@@ -592,7 +594,7 @@ fun SettingsScreen(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "Ses paketini indir",
+                                            text = stringResource(R.string.voice_download_pack),
                                             color = theme.primary,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.SemiBold
@@ -610,7 +612,7 @@ fun SettingsScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Türkçe kadın sesi hazır",
+                                    text = stringResource(R.string.voice_female_ready),
                                     color = SuccessGreen,
                                     fontSize = 11.sp
                                 )
@@ -621,7 +623,7 @@ fun SettingsScreen(
                         Button(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                voiceAssistant.testSpeech("aegis Türkçe sesli asistan hazır ve çalışıyor")
+                                voiceAssistant.testSpeech(context.getString(R.string.voice_test_announcement))
                             },
                             modifier = Modifier.fillMaxWidth(),
                             colors = ButtonDefaults.buttonColors(containerColor = theme.primary.copy(alpha = 0.15f)),
@@ -635,7 +637,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             Text(
-                                text = "Seslendirmeyi Test Et",
+                                text = stringResource(R.string.voice_test),
                                 color = theme.primary,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold
@@ -663,7 +665,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Kulaklık Bip Sesi Düzeyi",
+                            text = stringResource(R.string.earbuds_prompt_volume),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
@@ -671,7 +673,7 @@ fun SettingsScreen(
                     }
                     Text(
                         // Firmware tone level is meaningless while the firmware voice is muted
-                        text = if (voiceSource == VoiceSource.FIRMWARE_EN) "${state.promptVolume}/15" else "Kapalı",
+                        text = if (voiceSource == VoiceSource.FIRMWARE_EN) stringResource(R.string.level_out_of_fifteen, state.promptVolume) else stringResource(R.string.off),
                         color = theme.primary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -692,7 +694,7 @@ fun SettingsScreen(
                 if (voiceSource != VoiceSource.FIRMWARE_EN) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Firmware sesi susturuldu; bu ayar yalnızca \"Kulaklık (İngilizce)\" kaynağında etkin.",
+                        text = stringResource(R.string.earbuds_prompt_volume_hint),
                         color = TextTertiary,
                         fontSize = 11.sp,
                         lineHeight = 15.sp
@@ -718,16 +720,16 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Kanal Dengesi (Sol / Sağ)",
+                            text = stringResource(R.string.feature_balance),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                     }
                     val balText = when {
-                        state.channelBalance == 10 -> "Merkez"
-                        state.channelBalance < 10 -> "Sol %${(10 - state.channelBalance) * 10}"
-                        else -> "Sağ %${(state.channelBalance - 10) * 10}"
+                        state.channelBalance == 10 -> stringResource(R.string.balance_center)
+                        state.channelBalance < 10 -> stringResource(R.string.balance_left, (10 - state.channelBalance) * 10)
+                        else -> stringResource(R.string.balance_right, (state.channelBalance - 10) * 10)
                     }
                     Text(
                         text = balText,
@@ -754,7 +756,7 @@ fun SettingsScreen(
         item {
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Aygıt Yönetimi & Donanım Bilgileri",
+                    text = stringResource(R.string.settings_device_info),
                     color = TextPrimary,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
@@ -777,13 +779,13 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Mevcut Aygıt Adı",
+                                text = stringResource(R.string.device_current_name),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = state.modelName.ifEmpty { "QCY MeloBuds Pro" },
+                                text = state.modelName.ifEmpty { stringResource(R.string.default_device_name) },
                                 color = TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp,
@@ -810,7 +812,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(5.dp))
                             Text(
-                                text = "Adlandır",
+                                text = stringResource(R.string.rename),
                                 color = OledBlack,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 12.sp
@@ -836,32 +838,35 @@ fun SettingsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Kulaklık Modeli",
+                                text = stringResource(R.string.earbud_model),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(2.dp))
                             val effectiveVid = ProductDatabase.forcedVendorId ?: state.vendorId
                             val effectiveProduct = ProductDatabase.getProduct(effectiveVid)
+                            val isUnknownModel = effectiveProduct.title.startsWith(ProductDatabase.UNKNOWN_DEVICE_PREFIX + " (0x")
                             Text(
-                                text = effectiveProduct.title,
+                                text = if (isUnknownModel) {
+                                    stringResource(R.string.device_unknown_model, effectiveVid)
+                                } else effectiveProduct.title,
                                 color = TextPrimary,
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.sp,
                                 maxLines = 1,
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                             )
-                            if (effectiveProduct.title.startsWith("QCY Aygıtı (0x")) {
+                            if (isUnknownModel) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Model otomatik tanınamadı — genel özelliklerle çalışıyor (doğrulanmadı)",
+                                    text = stringResource(R.string.device_model_unrecognized),
                                     color = WarningAmber,
                                     fontSize = 10.sp
                                 )
                             } else if (ProductDatabase.forcedVendorId != null) {
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
-                                    text = "Manuel seçim aktif (otomatik algılana dönmek için Otomatik seçin)",
+                                    text = stringResource(R.string.device_model_manual),
                                     color = TextTertiary,
                                     fontSize = 10.sp
                                 )
@@ -877,7 +882,7 @@ fun SettingsScreen(
                                 modifier = Modifier.height(34.dp)
                             ) {
                                 Text(
-                                    text = "Değiştir",
+                                    text = stringResource(R.string.change),
                                     color = OledBlack,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 12.sp
@@ -888,11 +893,11 @@ fun SettingsScreen(
                                 onDismissRequest = { modelMenuExpanded = false }
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Otomatik (algılana)", fontSize = 13.sp) },
+                                    text = { Text(stringResource(R.string.device_model_auto), fontSize = 13.sp) },
                                     onClick = { applyForcedModel(null) }
                                 )
                                 DropdownMenuItem(
-                                    text = { Text("Genel QCY Aygıtı", fontSize = 13.sp) },
+                                    text = { Text(stringResource(R.string.device_generic), fontSize = 13.sp) },
                                     onClick = { applyForcedModel(0) }
                                 )
                                 ProductDatabase.getAllProducts()
@@ -901,7 +906,7 @@ fun SettingsScreen(
                                         DropdownMenuItem(
                                             text = {
                                                 Text(
-                                                    text = p.title + if (p.subTitle.isNotEmpty()) " • ${p.subTitle}" else "",
+                                                    text = if (p.subTitle.isNotEmpty()) stringResource(R.string.device_model_with_subtitle, p.title, p.subTitle) else p.title,
                                                     fontSize = 13.sp,
                                                     maxLines = 1,
                                                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -936,50 +941,50 @@ fun SettingsScreen(
                     val vendorHex = "0x${state.vendorId.toString(16).uppercase()} (${state.vendorId})"
                     val rssiStr = if (state.isConnected && state.rssi in -104..-11) {
                         val pct = (((state.rssi + 95) * 100f) / 70f).toInt().coerceIn(1, 100)
-                        "${state.rssi} dBm (%$pct)"
-                    } else "-- (Bağlı Değil)"
+                        stringResource(R.string.signal_strength_value, state.rssi, pct)
+                    } else stringResource(R.string.signal_disconnected)
 
                     val battStr = if (state.isConnected) {
-                        val l = if (state.battery.leftLevel in 0..100) "%${state.battery.leftLevel}" else "--"
-                        val r = if (state.battery.rightLevel in 0..100) "%${state.battery.rightLevel}" else "--"
-                        val c = if (state.battery.caseLevel in 0..100) "%${state.battery.caseLevel}" else "--"
-                        "L: $l  |  R: $r  |  Kutu: $c"
-                    } else "L: --  |  R: --  |  Kutu: --"
+                        val l = if (state.battery.leftLevel in 0..100) stringResource(R.string.percentage, state.battery.leftLevel) else "--"
+                        val r = if (state.battery.rightLevel in 0..100) stringResource(R.string.percentage, state.battery.rightLevel) else "--"
+                        val c = if (state.battery.caseLevel in 0..100) stringResource(R.string.percentage, state.battery.caseLevel) else "--"
+                        stringResource(R.string.device_battery_levels, l, r, c)
+                    } else stringResource(R.string.device_battery_levels, "--", "--", "--")
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Klasik BT MAC (BR/EDR)", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.bluetooth_classic_mac), color = TextSecondary, fontSize = 12.sp)
                         Text(text = classicMac, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "BLE GATT MAC", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.bluetooth_ble_mac), color = TextSecondary, fontSize = 12.sp)
                         Text(text = bleMac, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Vendor ID / Yonga", color = TextSecondary, fontSize = 12.sp)
-                        Text(text = "$vendorHex • WQ7033", color = theme.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                        Text(text = stringResource(R.string.device_vendor_chip), color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_vendor_chip_value, vendorHex), color = theme.primary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Firmware Sürümü", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_firmware_version), color = TextSecondary, fontSize = 12.sp)
                         Text(text = fw, color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Anlık Pil Seviyeleri", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_battery_levels_title), color = TextSecondary, fontSize = 12.sp)
                         Text(text = battStr, color = if (state.isConnected) SuccessGreen else TextTertiary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     if (state.battery.systemLevel in 1..100) {
                         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                            Text(text = "Sistem (HFP)", color = TextSecondary, fontSize = 12.sp)
-                            Text(text = "${state.battery.systemLevel}%", color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(text = stringResource(R.string.device_battery_system), color = TextSecondary, fontSize = 12.sp)
+                            Text(text = stringResource(R.string.percentage, state.battery.systemLevel), color = TextPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Sinyal Şiddeti (RSSI)", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_signal_strength), color = TextSecondary, fontSize = 12.sp)
                         Text(text = rssiStr, color = if (state.isConnected) theme.primary else DangerRed, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     }
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(text = "Protokol Durumu", color = TextSecondary, fontSize = 12.sp)
+                        Text(text = stringResource(R.string.device_protocol_status), color = TextSecondary, fontSize = 12.sp)
                         Text(
-                            text = if (state.isConnected) "Bağlı (GATT 0000A001 + A2DP)" else "Bağlantı Kesildi",
+                            text = if (state.isConnected) stringResource(R.string.device_protocol_connected) else stringResource(R.string.disconnected),
                             color = if (state.isConnected) SuccessGreen else TextTertiary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1025,7 +1030,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = if (state.isConnected) "Bağlantıyı Kes" else "Yeniden Bağlan",
+                                text = if (state.isConnected) stringResource(R.string.disconnect) else stringResource(R.string.reconnect),
                                 color = if (state.isConnected) TextPrimary else OledBlack,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -1052,7 +1057,7 @@ fun SettingsScreen(
                             )
                             Spacer(modifier = Modifier.width(4.dp))
                             Text(
-                                text = "Eşleşmeyi Sil",
+                                text = stringResource(R.string.unpair),
                                 color = WarningAmber,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -1080,7 +1085,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Fabrika Ayarlarına Sıfırla",
+                            text = stringResource(R.string.factory_reset),
                             color = DangerRed,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1094,13 +1099,13 @@ fun SettingsScreen(
         item {
             val panelStatusText = when (val s = panelStatus) {
                 is PanelRepository.Status.Idle -> "—"
-                is PanelRepository.Status.Fetching -> "Yenileniyor..."
+                is PanelRepository.Status.Fetching -> stringResource(R.string.refreshing)
                 is PanelRepository.Status.Ok -> s.file
-                is PanelRepository.Status.Error -> "Hata: ${s.message}"
+                is PanelRepository.Status.Error -> stringResource(R.string.error_with_detail, s.message ?: stringResource(s.reasonRes))
             }
             AegisCard(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = "Panel JSON: ${if (state.vendorId == 0) "--" else state.vendorId} • ${state.firmwareVersion.ifEmpty { "--" }} • $panelStatusText",
+                    text = stringResource(R.string.panel_json_status, if (state.vendorId == 0) "--" else state.vendorId, state.firmwareVersion.ifEmpty { "--" }, panelStatusText),
                     color = TextSecondary,
                     fontSize = 12.sp
                 )
@@ -1123,14 +1128,14 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "Adli Teşhis Logları",
+                            text = stringResource(R.string.diagnostic_logs),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "qcy_debug.log dosyası ve canlı telemetri kayıtları",
+                            text = stringResource(R.string.diagnostic_logs_description),
                             color = TextSecondary,
                             fontSize = 11.sp
                         )
@@ -1143,13 +1148,13 @@ fun SettingsScreen(
                 ) {
                     Button(
                         onClick = {
-                            val logContent = AegisLogger.getLogText()
+                            val logContent = AegisLogger.getLogText(context)
                             val shareIntent = Intent(Intent.ACTION_SEND).apply {
                                 type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, "QCYbutMOD Adli Teşhis Logu")
+                                putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.diagnostic_log_subject))
                                 putExtra(Intent.EXTRA_TEXT, logContent)
                             }
-                            context.startActivity(Intent.createChooser(shareIntent, "Logu Paylaş"))
+                            context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_log)))
                         },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = theme.primary.copy(alpha = 0.15f)),
@@ -1163,7 +1168,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Logu Paylaş",
+                            text = stringResource(R.string.share_log),
                             color = theme.primary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1172,7 +1177,7 @@ fun SettingsScreen(
                     Button(
                         onClick = {
                             AegisLogger.clear()
-                            Toast.makeText(context, "Loglar temizlendi", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.logs_cleared), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = DarkBorder),
@@ -1186,7 +1191,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
-                            text = "Temizle",
+                            text = stringResource(R.string.clear),
                             color = TextPrimary,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1212,14 +1217,14 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Son Hareketler",
+                            text = stringResource(R.string.action_history_title),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 14.sp
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "Kulaklıkla yaptığınız son işlemler (en yeni en üstte)",
+                            text = stringResource(R.string.action_history_description),
                             color = TextSecondary,
                             fontSize = 11.sp
                         )
@@ -1227,13 +1232,13 @@ fun SettingsScreen(
                     IconButton(
                         onClick = {
                             bleManager.clearActionHistory()
-                            Toast.makeText(context, "Hareket geçmişi temizlendi", Toast.LENGTH_SHORT).show()
+                            Toast.makeText(context, context.getString(R.string.action_history_cleared), Toast.LENGTH_SHORT).show()
                         },
                         modifier = Modifier.size(36.dp)
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteSweep,
-                            contentDescription = "Geçmişi temizle",
+                            contentDescription = stringResource(R.string.action_history_clear),
                             tint = TextSecondary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -1242,7 +1247,7 @@ fun SettingsScreen(
                 Spacer(modifier = Modifier.height(10.dp))
                 if (actionHistory.isEmpty()) {
                     Text(
-                        text = "Henüz kayıtlı hareket yok.",
+                        text = stringResource(R.string.action_history_empty),
                         color = TextTertiary,
                         fontSize = 12.sp
                     )
@@ -1263,7 +1268,7 @@ fun SettingsScreen(
                             )
                             Icon(
                                 imageVector = if (entry.success) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-                                contentDescription = if (entry.success) "Başarılı" else "Başarısız",
+                                contentDescription = if (entry.success) stringResource(R.string.successful) else stringResource(R.string.failed),
                                 tint = if (entry.success) SuccessGreen else DangerRed,
                                 modifier = Modifier.size(14.dp)
                             )
@@ -1299,7 +1304,7 @@ fun SettingsScreen(
                     if (actionHistory.size > 8) {
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "+${actionHistory.size - 8} hareket daha",
+                            text = stringResource(R.string.action_history_more, actionHistory.size - 8),
                             color = TextTertiary,
                             fontSize = 10.sp,
                             modifier = Modifier.padding(start = 46.dp)
@@ -1324,7 +1329,7 @@ fun SettingsScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "QCYbutMOD v${BuildConfig.VERSION_NAME}",
+                        text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
                         color = TextPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp
@@ -1332,20 +1337,20 @@ fun SettingsScreen(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Geliştirici: mrSpy / aegisSoft (aegissoft.com.tr)",
+                    text = stringResource(R.string.app_developer),
                     color = theme.primary,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Yerel öncelikli, sıfır telemetri, sıfır webview ve sıfır reklam mimarisi ile donanımın saf potansiyeli için tasarlanmıştır.",
+                    text = stringResource(R.string.app_privacy_summary),
                     color = TextTertiary,
                     fontSize = 11.sp
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Paylaşılıp yüklenen APK debug imzalıdır. Bu paketi güncellemek için mevcut sürümü önce kaldırıp yeni sürümü kurun.",
+                    text = stringResource(R.string.app_debug_update_hint),
                     color = TextTertiary,
                     fontSize = 10.sp
                 )
@@ -1354,7 +1359,7 @@ fun SettingsScreen(
                     OutlinedButton(
                         onClick = {
                             CrashReporter.shareIntent(context)?.let {
-                                context.startActivity(Intent.createChooser(it, "Hata kaydını paylaş"))
+                                context.startActivity(Intent.createChooser(it, context.getString(R.string.share_crash_report)))
                             }
                         },
                         modifier = Modifier.fillMaxWidth(),
@@ -1369,7 +1374,7 @@ fun SettingsScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Hata kaydını paylaş",
+                            text = stringResource(R.string.share_crash_report),
                             color = WarningAmber,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold
@@ -1384,12 +1389,12 @@ fun SettingsScreen(
     if (showRenameDialog) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
-            title = { Text(text = "Kulaklığı Yeniden Adlandır", color = TextPrimary) },
+            title = { Text(text = stringResource(R.string.rename_earbuds), color = TextPrimary) },
             text = {
                 OutlinedTextField(
                     value = renameInput,
                     onValueChange = { renameInput = it },
-                    label = { Text("Yeni İsim") },
+                    label = { Text(stringResource(R.string.device_new_name)) },
                     singleLine = true,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = theme.primary,
@@ -1407,12 +1412,12 @@ fun SettingsScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = theme.primary)
                 ) {
-                    Text(text = "Kaydet", color = OledBlack, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.save), color = OledBlack, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRenameDialog = false }) {
-                    Text(text = "İptal", color = TextSecondary)
+                    Text(text = stringResource(R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurface
@@ -1423,10 +1428,10 @@ fun SettingsScreen(
     if (showResetDialog) {
         AlertDialog(
             onDismissRequest = { showResetDialog = false },
-            title = { Text(text = "Fabrika Ayarlarına Sıfırla", color = DangerRed) },
+            title = { Text(text = stringResource(R.string.factory_reset), color = DangerRed) },
             text = {
                 Text(
-                    text = "Kulaklığın tüm hafızası ve eşleşme bilgileri silinecek ve cihaz yeniden başlatılacaktır. Emin misiniz?",
+                    text = stringResource(R.string.factory_reset_confirm),
                     color = TextPrimary
                 )
             },
@@ -1438,12 +1443,12 @@ fun SettingsScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = DangerRed)
                 ) {
-                    Text(text = "Evet, Sıfırla", color = TextPrimary, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.factory_reset_accept), color = TextPrimary, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showResetDialog = false }) {
-                    Text(text = "İptal", color = TextSecondary)
+                    Text(text = stringResource(R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurface
@@ -1454,10 +1459,10 @@ fun SettingsScreen(
     if (showUnpairDialog) {
         AlertDialog(
             onDismissRequest = { showUnpairDialog = false },
-            title = { Text(text = "Aygıt Eşleşmesini Sil", color = WarningAmber) },
+            title = { Text(text = stringResource(R.string.unpair_device), color = WarningAmber) },
             text = {
                 Text(
-                    text = "Bu kulaklığın Android sistemindeki Bluetooth eşleşmesi kaldırılacak ve bağlantı sonlandırılacaktır. Devam etmek istiyor musunuz?",
+                    text = stringResource(R.string.unpair_confirm),
                     color = TextPrimary
                 )
             },
@@ -1470,12 +1475,12 @@ fun SettingsScreen(
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = WarningAmber)
                 ) {
-                    Text(text = "Evet, Eşleşmeyi Sil", color = OledBlack, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.unpair_accept), color = OledBlack, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showUnpairDialog = false }) {
-                    Text(text = "İptal", color = TextSecondary)
+                    Text(text = stringResource(R.string.cancel), color = TextSecondary)
                 }
             },
             containerColor = DarkSurface

@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.ui.screens
 
+import com.aegissoft.qcybutmod.R
+import androidx.compose.ui.res.stringResource
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -98,7 +100,7 @@ fun FitTestScreen(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.ArrowBack,
-                    contentDescription = "Geri",
+                    contentDescription = stringResource(R.string.back),
                     tint = theme.primary,
                     modifier = Modifier.size(20.dp)
                 )
@@ -106,13 +108,13 @@ fun FitTestScreen(
             Spacer(modifier = Modifier.width(12.dp))
             Column {
                 Text(
-                    text = "Kulak Uyum & Akustik Testi",
+                    text = stringResource(R.string.fit_test_title),
                     color = TextPrimary,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Text(
-                    text = "Silikon uçların kulağa oturma kontrolü",
+                    text = stringResource(R.string.fit_test_subtitle),
                     color = TextSecondary,
                     fontSize = 12.sp
                 )
@@ -137,7 +139,7 @@ fun FitTestScreen(
                     }
                     Icon(
                         imageVector = Icons.Rounded.GraphicEq,
-                        contentDescription = "Test Yapılıyor",
+                        contentDescription = stringResource(R.string.fit_test_running),
                         tint = theme.primary,
                         modifier = Modifier.size(64.dp)
                     )
@@ -146,7 +148,7 @@ fun FitTestScreen(
                     val comp = testState as FitTestState.Completed
                     Icon(
                         imageVector = if (comp.overallPassed) Icons.Rounded.Verified else Icons.Rounded.WarningAmber,
-                        contentDescription = "Sonuç",
+                        contentDescription = stringResource(R.string.fit_test_result),
                         tint = if (comp.overallPassed) SuccessGreen else WarningAmber,
                         modifier = Modifier.size(64.dp)
                     )
@@ -154,7 +156,7 @@ fun FitTestScreen(
                 else -> {
                     Icon(
                         imageVector = Icons.Rounded.Headphones,
-                        contentDescription = "Kulaklık",
+                        contentDescription = stringResource(R.string.earbud),
                         tint = theme.primary,
                         modifier = Modifier.size(64.dp)
                     )
@@ -168,14 +170,14 @@ fun FitTestScreen(
         when (testState) {
             is FitTestState.Idle -> {
                 Text(
-                    text = "Kulaklıkları takın ve sessiz bir ortamda kalın.",
+                    text = stringResource(R.string.fit_test_instructions),
                     color = TextPrimary,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.Medium
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Test sırasında kısa bir akustik sinyal çalınacak ve mikrofonlar sızdırmazlığı ölçecektir.",
+                    text = stringResource(R.string.fit_test_description),
                     color = TextSecondary,
                     fontSize = 13.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center
@@ -183,14 +185,14 @@ fun FitTestScreen(
             }
             is FitTestState.InProgress -> {
                 Text(
-                    text = "Akustik Analiz Yapılıyor...",
+                    text = stringResource(R.string.fit_test_analyzing),
                     color = theme.primary,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.Bold
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Lütfen kulaklıkları hareket ettirmeyin ve konuşmayın.",
+                    text = stringResource(R.string.fit_test_keep_still),
                     color = TextSecondary,
                     fontSize = 13.sp
                 )
@@ -199,7 +201,7 @@ fun FitTestScreen(
                 val comp = testState as FitTestState.Completed
                 AegisCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = if (comp.overallPassed) "Mükemmel Akustik Uyum" else "Uyum Sorunu Tespit Edildi",
+                        text = if (comp.overallPassed) stringResource(R.string.fit_test_excellent) else stringResource(R.string.fit_test_poor_fit),
                         color = if (comp.overallPassed) SuccessGreen else WarningAmber,
                         fontSize = 17.sp,
                         fontWeight = FontWeight.Bold
@@ -210,7 +212,7 @@ fun FitTestScreen(
                         horizontalArrangement = Arrangement.SpaceAround
                     ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "Sol Kulaklık", color = TextSecondary, fontSize = 13.sp)
+                            Text(text = stringResource(R.string.left_earbud), color = TextSecondary, fontSize = 13.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -221,7 +223,7 @@ fun FitTestScreen(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = if (comp.leftGood) "İyi Uyum" else "Hava Kaçağı",
+                                    text = if (comp.leftGood) stringResource(R.string.fit_test_good_fit) else stringResource(R.string.fit_test_air_leak),
                                     color = if (comp.leftGood) SuccessGreen else DangerRed,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
@@ -229,7 +231,7 @@ fun FitTestScreen(
                             }
                         }
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(text = "Sağ Kulaklık", color = TextSecondary, fontSize = 13.sp)
+                            Text(text = stringResource(R.string.right_earbud), color = TextSecondary, fontSize = 13.sp)
                             Spacer(modifier = Modifier.height(4.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(
@@ -240,7 +242,7 @@ fun FitTestScreen(
                                 )
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = if (comp.rightGood) "İyi Uyum" else "Hava Kaçağı",
+                                    text = if (comp.rightGood) stringResource(R.string.fit_test_good_fit) else stringResource(R.string.fit_test_air_leak),
                                     color = if (comp.rightGood) SuccessGreen else DangerRed,
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.sp
@@ -251,7 +253,7 @@ fun FitTestScreen(
                     if (!comp.overallPassed) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = "İpucu: Farklı boyuttaki silikon uçları deneyin veya kulaklığı hafifçe çevirerek oturtun.",
+                            text = stringResource(R.string.fit_test_tip),
                             color = TextTertiary,
                             fontSize = 11.sp
                         )
@@ -264,28 +266,28 @@ fun FitTestScreen(
                 val solution: String
                 val failIcon = when (failed.kind) {
                     FitTestError.NOT_CONNECTED -> {
-                        title = "Kulaklık Bağlı Değil"
-                        solution = "Kulaklığı bağlayıp tekrar deneyin."
+                        title = stringResource(R.string.earbuds_not_connected)
+                        solution = stringResource(R.string.fit_test_reconnect)
                         Icons.Rounded.BluetoothDisabled
                     }
                     FitTestError.PERMISSION_DENIED -> {
-                        title = "Mikrofon İznı Gerekli"
-                        solution = "Akustik test, telefon mikrofonuyla ölçüm yapar."
+                        title = stringResource(R.string.mic_permission_required)
+                        solution = stringResource(R.string.fit_test_mic_reason)
                         Icons.Rounded.MicOff
                     }
                     FitTestError.SCO_UNAVAILABLE -> {
-                        title = "Bluetooth Ses Profili Kullanılamıyor"
-                        solution = "Kulaklığı yeniden bağlayın; başka bir uygulama sesi meşgul ediyor olabilir."
+                        title = stringResource(R.string.fit_test_audio_unavailable)
+                        solution = stringResource(R.string.fit_test_audio_solution)
                         Icons.Rounded.BluetoothAudio
                     }
                     FitTestError.LOW_CONFIDENCE -> {
-                        title = "Sonuç Güvenilir Değil"
-                        solution = "Sessiz bir ortamda, kulaklıklar takılıyken tekrar deneyin."
+                        title = stringResource(R.string.fit_test_unreliable)
+                        solution = stringResource(R.string.fit_test_unreliable_solution)
                         Icons.Rounded.Info
                     }
                     FitTestError.UNKNOWN -> {
-                        title = "Test Başarısız Oldu"
-                        solution = "Birkaç saniye sonra tekrar deneyin."
+                        title = stringResource(R.string.fit_test_failed)
+                        solution = stringResource(R.string.fit_test_retry_wait)
                         Icons.Rounded.ErrorOutline
                     }
                 }
@@ -315,7 +317,7 @@ fun FitTestScreen(
                     }
                     Spacer(modifier = Modifier.height(10.dp))
                     Text(
-                        text = "Çözüm: $solution",
+                        text = stringResource(R.string.fit_test_solution, solution),
                         color = TextTertiary,
                         fontSize = 11.sp
                     )
@@ -341,12 +343,12 @@ fun FitTestScreen(
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Uygulama ayarlarını aç", color = theme.primary, fontSize = 13.sp)
+                            Text(stringResource(R.string.open_app_settings), color = theme.primary, fontSize = 13.sp)
                         }
                     } else {
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = "Tekrar denemek için aşağıdaki butonu kullanın.",
+                            text = stringResource(R.string.fit_test_retry_hint),
                             color = TextTertiary,
                             fontSize = 11.sp
                         )
@@ -369,13 +371,13 @@ fun FitTestScreen(
                     Spacer(modifier = Modifier.width(8.dp))
                     Column {
                         Text(
-                            text = "Mikrofon izni gerekli",
+                            text = stringResource(R.string.mic_permission_required),
                             color = WarningAmber,
                             fontSize = 13.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "Testi başlatmak için mikrofon iznini verin.",
+                            text = stringResource(R.string.fit_test_grant_mic),
                             color = TextTertiary,
                             fontSize = 11.sp
                         )
@@ -402,7 +404,7 @@ fun FitTestScreen(
                         modifier = Modifier.size(16.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Uygulama ayarlarını aç", color = theme.primary, fontSize = 13.sp)
+                    Text(stringResource(R.string.open_app_settings), color = theme.primary, fontSize = 13.sp)
                 }
             }
             Spacer(modifier = Modifier.height(12.dp))
@@ -432,9 +434,9 @@ fun FitTestScreen(
         ) {
             Text(
                 text = when (testState) {
-                    is FitTestState.InProgress -> "Durdur"
-                    is FitTestState.Completed -> "Tekrar Test Et"
-                    else -> "Testi Başlat"
+                    is FitTestState.InProgress -> stringResource(R.string.stop)
+                    is FitTestState.Completed -> stringResource(R.string.fit_test_again)
+                    else -> stringResource(R.string.fit_test_start)
                 },
                 color = OledBlack,
                 fontWeight = FontWeight.Bold,

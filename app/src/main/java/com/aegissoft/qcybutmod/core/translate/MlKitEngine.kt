@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.core.translate
 
+import android.content.Context
+import com.aegissoft.qcybutmod.R
 import android.util.Log
 import com.google.android.gms.tasks.Task
 import com.google.mlkit.common.model.DownloadConditions
@@ -13,13 +15,13 @@ import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class MlKitEngine : TranslationEngine {
+class MlKitEngine(private val context: Context) : TranslationEngine {
 
     companion object {
         private const val TAG = "MlKitEngine"
     }
 
-    override val engineName: String = "Google ML Kit (Cihaz İçi / Çevrimdışı)"
+    override val engineName: String = context.getString(R.string.translation_engine_mlkit_name)
     override val isOffline: Boolean = true
 
     private val modelManager = RemoteModelManager.getInstance()
@@ -54,7 +56,7 @@ class MlKitEngine : TranslationEngine {
             PrepareState.Ready
         } catch (e: Exception) {
             Log.e(TAG, "Failed to prepare ML Kit models", e)
-            PrepareState.Error(e.localizedMessage ?: "Model hazırlama hatası")
+            PrepareState.Error(e.localizedMessage ?: context.getString(R.string.translation_model_error))
         }
     }
 
@@ -80,10 +82,10 @@ class MlKitEngine : TranslationEngine {
         if (translator == null) {
             val prep = prepare(sourceLang, targetLang)
             if (prep is PrepareState.Error) {
-                throw IllegalStateException("Model hazır değil: ${prep.message}")
+                throw IllegalStateException(context.getString(R.string.translation_model_not_ready, prep.message))
             }
             translator = translatorCache[key]
-                ?: throw IllegalStateException("Translator başlatılamadı")
+                ?: throw IllegalStateException(context.getString(R.string.translation_init_error))
         }
 
         return try {

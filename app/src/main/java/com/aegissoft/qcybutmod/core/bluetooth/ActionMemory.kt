@@ -1,6 +1,7 @@
 package com.aegissoft.qcybutmod.core.bluetooth
 
 import android.content.Context
+import com.aegissoft.qcybutmod.R
 import com.google.gson.Gson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -62,7 +63,7 @@ class ActionMemory(private val context: Context) {
     fun record(feature: String, targetDevice: String, success: Boolean, detail: String = "") {
         val snapshot = ActionSnapshot(
             feature = feature,
-            targetDevice = targetDevice.ifBlank { "QCY kulaklık" },
+            targetDevice = targetDevice.ifBlank { context.getString(R.string.qcy_earbuds) },
             attemptedAt = System.currentTimeMillis(),
             success = success,
             detail = detail

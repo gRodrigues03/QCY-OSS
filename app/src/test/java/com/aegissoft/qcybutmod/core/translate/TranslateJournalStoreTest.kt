@@ -12,8 +12,8 @@ class TranslateJournalStoreTest {
     @get:Rule
     val tempFolder = TemporaryFolder()
 
-    private val turkish = SupportedLanguage("tr", "Türkçe", "Türkçe", "TR")
-    private val english = SupportedLanguage("en", "İngilizce", "English", "EN")
+    private val turkish = SupportedLanguage("tr", "Türkçe", "TR")
+    private val english = SupportedLanguage("en", "English", "EN")
 
     private fun item(
         original: String,

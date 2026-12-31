@@ -9,20 +9,19 @@ import org.junit.Test
 class FitTestGateTest {
 
     @Test
-    fun `bagli degilse test baslatilamaz - NOT_CONNECTED`() {
+    fun `disconnected earbuds block the fit test`() {
         val failed = FitTestManager.gateFailureFor(QcyDeviceState(isConnected = false))
         assertNotNull(failed)
         assertTrue(failed!!.kind == FitTestError.NOT_CONNECTED)
-        assertTrue(failed.reason.startsWith("Kulaklık bağlı değil"))
     }
 
     @Test
-    fun `bagliysa gate gecirir`() {
+    fun `connected earbuds pass the gate`() {
         assertNull(FitTestManager.gateFailureFor(QcyDeviceState(isConnected = true)))
     }
 
     @Test
-    fun `varsayilan state bagli degildir`() {
+    fun `the default state is disconnected`() {
         val failed = FitTestManager.gateFailureFor(QcyDeviceState())
         assertNotNull(failed)
         assertTrue(failed!!.kind == FitTestError.NOT_CONNECTED)

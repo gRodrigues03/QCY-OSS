@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.service
 
+import com.aegissoft.qcybutmod.R
 import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
@@ -86,9 +87,9 @@ class QcyTileService : TileService() {
 
         if (!state.isConnected) {
             tile.state = Tile.STATE_INACTIVE
-            tile.label = "QCYbutMOD ANC"
+            tile.label = getString(R.string.tile_label)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                tile.subtitle = "Bağlı Değil"
+                tile.subtitle = getString(R.string.disconnected)
             }
         } else {
             tile.state = when (state.ancMode) {
@@ -96,12 +97,12 @@ class QcyTileService : TileService() {
                 AncMode.ANC, AncMode.TRANSPARENCY -> Tile.STATE_ACTIVE
             }
 
-            tile.label = "QCYbutMOD ANC"
+            tile.label = getString(R.string.tile_label)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 tile.subtitle = when (state.ancMode) {
-                    AncMode.OFF -> "Kapalı"
-                    AncMode.ANC -> "ANC Açık (${state.ancSubScene.title})"
-                    AncMode.TRANSPARENCY -> "Şeffaf (${state.transparencyLevel}. Seviye)"
+                    AncMode.OFF -> getString(R.string.off)
+                    AncMode.ANC -> getString(R.string.tile_anc_on, getString(state.ancSubScene.titleRes))
+                    AncMode.TRANSPARENCY -> getString(R.string.tile_transparency_level, state.transparencyLevel)
                 }
             }
         }

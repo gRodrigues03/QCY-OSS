@@ -1,12 +1,13 @@
 package com.aegissoft.qcybutmod.core.audio
 
+import com.aegissoft.qcybutmod.R
 import android.content.Context
 import android.content.SharedPreferences
 
-enum class VoiceSource(val id: String, val title: String, val subtitle: String) {
-    AEGIS_TR("aegis_tr", "aegis (Türkçe)", "Türkçe sesli asistan konuşur, kulaklık sesi susturulur"),
-    FIRMWARE_EN("firmware_en", "Kulaklık (İngilizce)", "Kulaklığın dahili orijinal İngilizce sesleri çalar"),
-    OFF("off", "Kapalı", "Tüm sesli bildirimler kapatılır")
+enum class VoiceSource(val id: String, val titleRes: Int, val subtitleRes: Int) {
+    AEGIS_TR("aegis_tr", R.string.voice_aegis, R.string.voice_aegis_description),
+    FIRMWARE_EN("firmware_en", R.string.voice_firmware, R.string.voice_firmware_description),
+    OFF("off", R.string.off, R.string.voice_off_description)
 }
 
 object VoiceSettings {

@@ -1,6 +1,7 @@
 package com.aegissoft.qcybutmod.core.utils
 
 import android.content.Context
+import com.aegissoft.qcybutmod.R
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
@@ -53,7 +54,7 @@ object CrashReporter {
         val text = try {
             val raw = file.readText()
             if (raw.length > MAX_SHARE_CHARS) {
-                raw.take(MAX_SHARE_CHARS) + "\n\n[...kırpıldı...]"
+                raw.take(MAX_SHARE_CHARS) + "\n\n[...truncated...]"
             } else {
                 raw
             }
@@ -62,7 +63,7 @@ object CrashReporter {
         }
         return Intent(Intent.ACTION_SEND).apply {
             type = "text/plain"
-            putExtra(Intent.EXTRA_SUBJECT, "QCYbutMOD hata kaydı")
+            putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.crash_report_subject))
             putExtra(Intent.EXTRA_TEXT, text)
         }
     }
@@ -77,13 +78,13 @@ object CrashReporter {
         }
 
         val report = buildString {
-            appendLine("QCYbutMOD hata kaydı")
+            appendLine(context.getString(R.string.crash_report_subject))
             appendLine("=====================")
-            appendLine("Sürüm: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
-            appendLine("Paket: ${context.packageName}")
-            appendLine("Cihaz: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
+            appendLine("Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+            appendLine("Package: ${context.packageName}")
+            appendLine("Device: ${Build.MANUFACTURER} ${Build.MODEL} (${Build.DEVICE})")
             appendLine("Android: ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
-            appendLine("Çalışma süresi: ${SystemClock.elapsedRealtime()} ms")
+            appendLine("Uptime: ${SystemClock.elapsedRealtime()} ms")
             appendLine("Thread: ${thread.name}")
             appendLine("Tarih: ${java.util.Date()}")
             appendLine()

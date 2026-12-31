@@ -1,6 +1,7 @@
 package com.aegissoft.qcybutmod.core.audio
 
 import android.content.Context
+import com.aegissoft.qcybutmod.R
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -31,7 +32,7 @@ class AegisVoiceAssistant private constructor(private val context: Context) : Te
 
     private var tts: TextToSpeech? = null
     private var isReady = false
-    private var trSelectedVoice: android.speech.tts.Voice? = null
+    private var englishSelectedVoice: android.speech.tts.Voice? = null
     private var phoneRouteUtteranceId: String? = null
     private var voiceInventoryLogged = false
 
@@ -69,15 +70,15 @@ class AegisVoiceAssistant private constructor(private val context: Context) : Te
 
     override fun onInit(status: Int) {
         if (status == TextToSpeech.SUCCESS) {
-            val trLocale = Locale("tr", "TR")
-            val langResult = tts?.setLanguage(trLocale)
+            val englishLocale = Locale.US
+            val langResult = tts?.setLanguage(englishLocale)
             if (langResult == TextToSpeech.LANG_MISSING_DATA || langResult == TextToSpeech.LANG_NOT_SUPPORTED) {
-                Log.w(TAG, "Turkish language not supported or missing data, falling back to default locale")
+                Log.w(TAG, "English language not supported or missing data, falling back to default locale")
                 tts?.setLanguage(Locale.getDefault())
             } else {
-                // Pick the best available Turkish voice (highest quality = natural Google voices);
-                // speakTranslation re-applies it for tr targets since setting language resets voice.
-                selectTurkishVoice()
+                // Pick the best available English voice (highest quality = natural Google voices);
+                // speakTranslation re-applies it for US English targets since setting language resets voice.
+                selectEnglishVoice()
             }
             applySpeechSettings()
             tts?.setAudioAttributes(speechAudioAttributes)
@@ -116,50 +117,52 @@ class AegisVoiceAssistant private constructor(private val context: Context) : Te
         val rate = VoiceSettings.getTtsRate(context)
         tts?.setSpeechRate(rate)
         val gender = VoiceSettings.getVoiceGender(context)
-        val hasFemale = hasFemaleTurkishVoice()
+        val hasFemale = hasFemaleEnglishVoice()
         tts?.setPitch(VoiceGenderResolver.pitchFor(gender, hasFemale))
         if (gender == "female" && !hasFemale) {
-            AegisLogger.i(TAG, "female_missing_fallback: kadın sesi yok — perde 1.35 simülasyon uygulanıyor")
+            AegisLogger.i(TAG, "female_missing_fallback: no female voice, using 1.35× pitch fallback")
         }
-        // Cinsiyet değişince ses restart beklemeden yeniden hedeflenir (idempotent)
-        selectTurkishVoice()
+        // Apply voice changes without restarting the TTS engine.
+        selectEnglishVoice()
     }
 
-    /** Türkçe ses seçimi: onInit ve cinsiyet değişiminde aynı yerden çalışır, tekrar çağırmak güvenli. */
-    private fun selectTurkishVoice() {
+    /** Select an English voice on initialization or when voice settings change. */
+    private fun selectEnglishVoice() {
         try {
-            val trVoices = tts?.voices?.filter { it.locale.language == "tr" } ?: emptyList()
+            val englishVoices = tts?.voices?.filter { it.locale.language == "en" } ?: emptyList()
             if (!voiceInventoryLogged) {
                 voiceInventoryLogged = true
                 AegisLogger.i(
                     TAG,
-                    "Turkish voice inventory (${trVoices.size}): " +
-                        trVoices.joinToString { "${it.name} quality=${it.quality}" }
+                    "English voice inventory (${englishVoices.size}): " +
+                        englishVoices.joinToString { "${it.name} quality=${it.quality}" }
                 )
             }
             val gender = VoiceSettings.getVoiceGender(context)
             val pickedName = VoiceGenderResolver.pickVoiceName(
-                trVoices.map { VoiceInfo(it.name, it.quality) },
+                englishVoices.map { VoiceInfo(it.name, it.quality) },
                 gender
             )
             // null (empty/no match) keeps the legacy max-quality fallback
-            val best = trVoices.firstOrNull { it.name == pickedName }
-                ?: trVoices.maxByOrNull { it.quality }
+            val best = englishVoices.firstOrNull { it.name == pickedName }
+                ?: englishVoices.maxByOrNull { it.quality }
             if (best != null) {
                 tts?.voice = best
-                trSelectedVoice = best
-                AegisLogger.i(TAG, "Turkish voice selected: ${best.name} quality=${best.quality} network=${best.isNetworkConnectionRequired}")
+                englishSelectedVoice = best
+                AegisLogger.i(TAG, "English voice selected: ${best.name} quality=${best.quality} network=${best.isNetworkConnectionRequired}")
             } else {
-                AegisLogger.i(TAG, "No explicit Turkish voice exposed by engine, keeping language default")
+                englishSelectedVoice = null
+                tts?.setLanguage(Locale.US)
+                AegisLogger.i(TAG, "No explicit English voice exposed by the engine")
             }
         } catch (e: Exception) {
-            Log.w(TAG, "Turkish voice selection failed", e)
+            Log.w(TAG, "English voice selection failed", e)
         }
     }
 
-    fun hasFemaleTurkishVoice(): Boolean {
-        val trVoices = tts?.voices?.filter { it.locale.language == "tr" } ?: emptyList()
-        return VoiceGenderResolver.hasFemaleCandidate(trVoices.map { VoiceInfo(it.name, it.quality) })
+    fun hasFemaleEnglishVoice(): Boolean {
+        val englishVoices = tts?.voices?.filter { it.locale.language == "en" } ?: emptyList()
+        return VoiceGenderResolver.hasFemaleCandidate(englishVoices.map { VoiceInfo(it.name, it.quality) })
     }
 
     private fun requestFocus() {
@@ -258,7 +261,7 @@ class AegisVoiceAssistant private constructor(private val context: Context) : Te
         }
     }
 
-    fun testSpeech(text: String = "aegis sesli asistan hazır") {
+    fun testSpeech(text: String = context.getString(R.string.voice_test_announcement)) {
         if (!isReady || tts == null) return
         try {
             applySpeechSettings()
@@ -292,11 +295,11 @@ class AegisVoiceAssistant private constructor(private val context: Context) : Te
             val avail = tts?.isLanguageAvailable(targetLocale) ?: TextToSpeech.LANG_NOT_SUPPORTED
             if (avail >= TextToSpeech.LANG_AVAILABLE) {
                 tts?.language = targetLocale
-                if (targetLocale.language == "tr" && trSelectedVoice != null) {
-                    tts?.voice = trSelectedVoice // setting language resets voice to default
+                if (targetLocale == Locale.US && englishSelectedVoice != null) {
+                    tts?.voice = englishSelectedVoice // setting language resets voice to default
                 }
             } else {
-                tts?.language = Locale("tr", "TR")
+                tts?.language = Locale.US
             }
 
             requestFocus()
@@ -334,23 +337,23 @@ class AegisVoiceAssistant private constructor(private val context: Context) : Te
     }
 
     fun announceFeature(featureName: String, enabled: Boolean) {
-        speak(VoiceMessages.featureChanged(featureName, enabled))
+        speak(VoiceMessages.featureChanged(context, featureName, enabled))
     }
 
     fun announceConnection(modelName: String, batteryPercent: Int) {
-        speak(VoiceMessages.connection(modelName, batteryPercent))
+        speak(VoiceMessages.connection(context, modelName, batteryPercent))
     }
 
     fun announceDisconnection(modelName: String) {
-        speak(VoiceMessages.disconnection(modelName))
+        speak(VoiceMessages.disconnection(context, modelName))
     }
 
     fun announceBatteryStatus(left: Int, right: Int, caseLevel: Int) {
-        speak(VoiceMessages.battery(left, right, caseLevel))
+        speak(VoiceMessages.battery(context, left, right, caseLevel))
     }
 
     fun announceKeyAction(earbud: String, gestureType: String, actionName: String) {
-        speak(VoiceMessages.keyAction(earbud, gestureType, actionName))
+        speak(VoiceMessages.keyAction(context, earbud, gestureType, actionName))
     }
 
     fun shutdown() {

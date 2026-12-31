@@ -35,7 +35,7 @@
         android:name=".AegisApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
-        android:label="QCYbutMOD"
+        android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.QCYbutMOD">
@@ -55,7 +55,7 @@
         <service
             android:name=".core.service.QcyTileService"
             android:icon="@drawable/ic_anc_tile"
-            android:label="QCYbutMOD ANC"
+            android:label="@string/tile_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
             android:exported="true">
             <intent-filter>

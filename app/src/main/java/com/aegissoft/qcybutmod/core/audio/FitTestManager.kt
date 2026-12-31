@@ -46,12 +46,12 @@ class FitTestManager(
         fun gateFailureFor(state: QcyDeviceState): FitTestState.Failed? =
             if (state.isConnected) null
             else FitTestState.Failed(
-                reason = "Kulaklık bağlı değil — akustik test başlatılamaz.",
+                reason = "",
                 kind = FitTestError.NOT_CONNECTED
             )
     }
 
-    private class ScoUnavailableException : Exception("Bluetooth SCO ses profili kullanılamıyor")
+    private class ScoUnavailableException : Exception("Bluetooth SCO audio profile unavailable")
 
     private class LowConfidenceException : Exception("LOW_CONFIDENCE")
 
@@ -66,9 +66,9 @@ class FitTestManager(
 
         val initialState = bleManager.deviceState.value
         gateFailureFor(initialState)?.let { failed ->
-            _testState.value = failed
+            _testState.value = failed.copy(reason = context.getString(R.string.fit_test_reconnect))
             AegisVoiceAssistant.getInstance(context).speak(
-                "Kulaklık bağlı değil. Lütfen önce kulaklığı bağlayın."
+                context.getString(R.string.fit_test_reconnect)
             )
             return
         }
@@ -144,11 +144,11 @@ class FitTestManager(
                 }
                 if (lowConfidence) {
                     _testState.value = FitTestState.Failed(
-                        reason = "Mikrofon zayıf sinyal aldı. Ortamın sessiz olduğundan ve kulaklıkların takılı olduğundan emin olup tekrar deneyin.",
+                        reason = context.getString(R.string.fit_test_low_signal),
                         kind = FitTestError.LOW_CONFIDENCE
                     )
-                    recordAction(false, "zayıf sinyal")
-                    AegisVoiceAssistant.getInstance(context).speak("Sonuç güvenilir değil. Tekrar deneyin.")
+                    recordAction(false, context.getString(R.string.fit_test_weak_signal))
+                    AegisVoiceAssistant.getInstance(context).speak(context.getString(R.string.voice_fit_test_retry))
                 } else {
                 val passed = leftGood && rightGood
                 _testState.value = FitTestState.Completed(
@@ -156,21 +156,21 @@ class FitTestManager(
                     rightGood = rightGood,
                     overallPassed = passed
                 )
-                recordAction(true, if (passed) "sol+sağ iyi" else "yalıtım zayıf")
+                recordAction(true, if (passed) context.getString(R.string.fit_test_good_seal) else context.getString(R.string.fit_test_weak_seal))
                 AegisVoiceAssistant.getInstance(context).speak(
-                    if (passed) "Kulak uyum testi tamamlandı. Sol ve sağ kulaklıkta akustik yalıtım mükemmel."
-                    else "Kulak uyum testi tamamlandı. Kulaklık silikon uçlarını kontrol edip tekrar deneyin."
+                    if (passed) context.getString(R.string.voice_fit_test_passed)
+                    else context.getString(R.string.voice_fit_test_failed)
                 )
                 }
             } catch (e: SecurityException) {
                 Log.e(TAG, "Microphone permission missing", e)
                 _testState.value = FitTestState.Failed(
-                    reason = "Mikrofon izni verilmedi. Akustik testi başlatmak için mikrofon izni gereklidir.",
+                    reason = context.getString(R.string.fit_test_grant_mic),
                     kind = FitTestError.PERMISSION_DENIED
                 )
-                recordAction(false, "mikrofon izni yok")
+                recordAction(false, context.getString(R.string.mic_permission_denied))
                 AegisVoiceAssistant.getInstance(context).speak(
-                    "Mikrofon izni verilmedi. Lütfen izin verip tekrar deneyin."
+                    context.getString(R.string.voice_fit_test_permission)
                 )
             } catch (e: CancellationException) {
                 throw e
@@ -178,10 +178,10 @@ class FitTestManager(
                 Log.e(TAG, "Fit test failed", e)
                 val kind = if (e is ScoUnavailableException) FitTestError.SCO_UNAVAILABLE else FitTestError.UNKNOWN
                 _testState.value = FitTestState.Failed(
-                    reason = e.localizedMessage ?: "Bilinmeyen hata",
+                    reason = e.localizedMessage ?: context.getString(R.string.unknown_error),
                     kind = kind
                 )
-                recordAction(false, e.localizedMessage ?: "bilinmeyen hata")
+                recordAction(false, e.localizedMessage ?: context.getString(R.string.unknown_error))
             } finally {
                 collector?.cancel()
                 measurement?.cancel()
@@ -280,7 +280,7 @@ class FitTestManager(
     }
 
     private fun recordAction(success: Boolean, detail: String) {
-        runCatching { bleManager.recordFeatureAction("Uyum testi", success, detail) }
+        runCatching { bleManager.recordFeatureAction(context.getString(R.string.feature_fit_test), success, detail) }
     }
 
     /** Boş/zayıf kayıt = güvenilmez sonuç (ör. SCO hiç başlamadıysa). */

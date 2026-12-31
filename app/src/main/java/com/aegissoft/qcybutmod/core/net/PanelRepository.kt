@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.net
 
+import com.aegissoft.qcybutmod.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +21,7 @@ object PanelRepository {
         object Idle : Status()
         object Fetching : Status()
         data class Ok(val file: String) : Status()
-        data class Error(val message: String) : Status()
+        data class Error(val message: String? = null, val reasonRes: Int = R.string.panel_network_error) : Status()
     }
 
     private const val PANEL_URL = "https://api.watch.qcy.com/product/findControlPanels"
@@ -70,7 +71,7 @@ object PanelRepository {
     fun ensureCached(vendorId: Int, modelId: Int, fw: String, onDone: (Status) -> Unit) {
         val dir = baseDir
         if (dir == null) {
-            finish(Status.Error("Depolama hazır değil"), onDone)
+            finish(Status.Error(reasonRes = R.string.panel_storage_unavailable), onDone)
             return
         }
         val file = File(File(dir, "panels"), panelFileName(vendorId, fw))
@@ -97,7 +98,7 @@ object PanelRepository {
                 }
             }
         } catch (e: Exception) {
-            finish(Status.Error(e.message ?: "Ağ hatası"), onDone)
+            finish(Status.Error(e.localizedMessage), onDone)
         }
     }
 

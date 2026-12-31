@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.ui.screens
 
+import com.aegissoft.qcybutmod.R
+import androidx.compose.ui.res.stringResource
 import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -71,7 +73,7 @@ fun MultipointScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.ArrowBack,
-                        contentDescription = "Geri",
+                        contentDescription = stringResource(R.string.back),
                         tint = theme.primary,
                         modifier = Modifier.size(20.dp)
                     )
@@ -79,13 +81,13 @@ fun MultipointScreen(
                 Spacer(modifier = Modifier.width(12.dp))
                 Column {
                     Text(
-                        text = "Çift Cihaz Bağlantısı",
+                        text = stringResource(R.string.multipoint_title),
                         color = TextPrimary,
                         fontSize = 20.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
-                        text = "Eşzamanlı iki ses kaynağı (Multipoint • 0x24 & 0x4D)",
+                        text = stringResource(R.string.multipoint_subtitle),
                         color = TextSecondary,
                         fontSize = 12.sp
                     )
@@ -106,14 +108,14 @@ fun MultipointScreen(
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Çift Cihaz Modu (Multipoint)",
+                            text = stringResource(R.string.feature_multipoint),
                             color = TextPrimary,
                             fontWeight = FontWeight.Bold,
                             fontSize = 15.sp
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Kulaklık aynı anda telefonunuza ve ikinci bir cihaza bağlı kalır; aktif ses kaynağına otomatik geçiş yapar.",
+                            text = stringResource(R.string.multipoint_description),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -151,7 +153,7 @@ fun MultipointScreen(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Bu model çift cihaz bağlantı desteklemiyor",
+                            text = stringResource(R.string.multipoint_unsupported_title),
                             color = WarningAmber,
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.sp
@@ -159,7 +161,7 @@ fun MultipointScreen(
                     }
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Bu kulaklık modelinde çift cihaz (multipoint) bağlantısı donanım tarafından desteklenmiyor.",
+                        text = stringResource(R.string.multipoint_unsupported_body),
                         color = TextSecondary,
                         fontSize = 11.sp
                     )
@@ -177,14 +179,14 @@ fun MultipointScreen(
                 ) {
                     Column {
                         Text(
-                            text = "Donanımda Eşleşmiş Cihazlar",
+                            text = stringResource(R.string.multipoint_paired_devices),
                             color = TextPrimary,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = if (state.isConnected) "${state.pairedPhones.count { it.isConnected }} bağlı • ${state.pairedPhones.size} kayıtlı kaynak"
-                            else "Kulaklık bağlı değil",
+                            text = if (state.isConnected) stringResource(R.string.multipoint_device_counts, state.pairedPhones.count { it.isConnected }, state.pairedPhones.size)
+                            else stringResource(R.string.earbuds_not_connected),
                             color = TextSecondary,
                             fontSize = 11.sp
                         )
@@ -199,7 +201,7 @@ fun MultipointScreen(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
-                            contentDescription = "Yenile",
+                            contentDescription = stringResource(R.string.refresh),
                             tint = if (state.isConnected) theme.primary else TextTertiary,
                             modifier = Modifier.size(18.dp)
                         )
@@ -223,7 +225,7 @@ fun MultipointScreen(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Bağlı cihaz listesini görmek için önce kulaklığı bağlayın.",
+                            text = stringResource(R.string.multipoint_connect_to_view),
                             color = TextSecondary,
                             fontSize = 12.sp
                         )
@@ -244,13 +246,13 @@ fun MultipointScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Yanıt bekleniyor…",
+                                text = stringResource(R.string.multipoint_awaiting_reply),
                                 color = TextPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Kulaklık 0x4D cihaz listesine yanıt aranıyor.",
+                                text = stringResource(R.string.multipoint_request_detail),
                                 color = TextTertiary,
                                 fontSize = 11.sp
                             )
@@ -269,7 +271,7 @@ fun MultipointScreen(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "Kulaklık listeden yanıt vermedi",
+                                    text = stringResource(R.string.multipoint_no_reply),
                                     color = WarningAmber,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold
@@ -277,13 +279,13 @@ fun MultipointScreen(
                             }
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "Cihaz 0x4D sorgusuna yanıt yazmadı (liste uydurulmaz, yalnızca gerçek yanıt gösterilir). Deneyin:",
+                                text = stringResource(R.string.multipoint_no_reply_detail),
                                 color = TextSecondary,
                                 fontSize = 11.sp
                             )
                             Spacer(modifier = Modifier.height(6.dp))
                             Text(
-                                text = "1) Kulaklığı kılıfından çıkarıp yeniden bağlayın.\n2) Çift cihaz modunu kapatıp tekrar açın.\n3) İkinci cihazı kulaklığa yakın tutup listeyi yenileyin.",
+                                text = stringResource(R.string.multipoint_troubleshooting),
                                 color = TextTertiary,
                                 fontSize = 11.sp
                             )
@@ -303,17 +305,17 @@ fun MultipointScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Tekrar Dene", color = theme.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                                    Text(stringResource(R.string.retry), color = theme.primary, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                                 }
                                 OutlinedButton(
                                     onClick = {
                                         runCatching {
                                             val send = Intent(Intent.ACTION_SEND).apply {
                                                 type = "text/plain"
-                                                putExtra(Intent.EXTRA_SUBJECT, "QCYbutMOD multipoint tanı")
+                                                putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.multipoint_diagnostic_subject))
                                                 putExtra(Intent.EXTRA_TEXT, bleManager.multipointDiagnosticsText())
                                             }
-                                            context.startActivity(Intent.createChooser(send, "Tanı kaydını paylaş"))
+                                            context.startActivity(Intent.createChooser(send, context.getString(R.string.share_diagnostic_log)))
                                         }
                                     },
                                     shape = RoundedCornerShape(8.dp)
@@ -325,7 +327,7 @@ fun MultipointScreen(
                                         modifier = Modifier.size(16.dp)
                                     )
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Tanı Kaydı", color = TextSecondary, fontSize = 12.sp)
+                                    Text(stringResource(R.string.diagnostic_log), color = TextSecondary, fontSize = 12.sp)
                                 }
                             }
                         }
@@ -343,12 +345,12 @@ fun MultipointScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Kulaklıkta kayıtlı ikinci cihaz yok",
+                                text = stringResource(R.string.multipoint_no_second_device),
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
                             Text(
-                                text = "Donanım boş liste yanıtı verdi (gerçek durum).",
+                                text = stringResource(R.string.multipoint_empty_list),
                                 color = TextTertiary,
                                 fontSize = 10.sp
                             )
@@ -368,7 +370,7 @@ fun MultipointScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Yenile",
+                                    text = stringResource(R.string.refresh),
                                     color = theme.primary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -389,7 +391,7 @@ fun MultipointScreen(
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Eşleşen telefon bulunamadı",
+                                text = stringResource(R.string.multipoint_no_paired_phone),
                                 color = TextSecondary,
                                 fontSize = 12.sp
                             )
@@ -409,7 +411,7 @@ fun MultipointScreen(
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
-                                    text = "Yenile",
+                                    text = stringResource(R.string.refresh),
                                     color = theme.primary,
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold
@@ -420,7 +422,9 @@ fun MultipointScreen(
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         state.pairedPhones.forEach { phone ->
-                            val isLocalPrimary = phone.mac.startsWith("Bu Cihaz")
+                            val isLocalPrimary = phone.isLocalPrimary
+                            val addressLabel = if (isLocalPrimary) stringResource(R.string.multipoint_primary_device) else phone.mac
+                            val phoneLabel = phone.name.ifBlank { stringResource(R.string.unnamed_device) }
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -452,16 +456,16 @@ fun MultipointScreen(
                                     Spacer(modifier = Modifier.width(12.dp))
                                     Column {
                                         Text(
-                                            text = phone.name,
+                                            text = phoneLabel,
                                             color = TextPrimary,
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 13.sp,
                                             maxLines = 1
                                         )
                                         val subLabel = when {
-                                            phone.isAudioActive -> "${phone.mac} • Aktif Ses Çıkışı"
-                                            phone.isConnected -> "${phone.mac} • Bağlı (Beklemede)"
-                                            else -> "${phone.mac} • Kayıtlı"
+                                            phone.isAudioActive -> stringResource(R.string.multipoint_audio_active_address, addressLabel)
+                                            phone.isConnected -> stringResource(R.string.multipoint_standby_address, addressLabel)
+                                            else -> stringResource(R.string.multipoint_saved_address, addressLabel)
                                         }
                                         Text(
                                             text = subLabel,
@@ -477,7 +481,7 @@ fun MultipointScreen(
                                     OutlinedButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                            bleManager.setPhoneBtAction(!phone.isConnected, phone.mac, phone.name)
+                                            bleManager.setPhoneBtAction(!phone.isConnected, phone.mac, phoneLabel)
                                         },
                                         shape = RoundedCornerShape(8.dp),
                                         border = BorderStroke(
@@ -488,7 +492,7 @@ fun MultipointScreen(
                                         modifier = Modifier.height(32.dp)
                                     ) {
                                         Text(
-                                            text = if (phone.isConnected) "Bağlantıyı Kes" else "Bağlan",
+                                            text = if (phone.isConnected) stringResource(R.string.disconnect) else stringResource(R.string.connect),
                                             color = if (phone.isConnected) theme.primary else TextPrimary,
                                             fontSize = 11.sp,
                                             fontWeight = FontWeight.Bold
@@ -508,7 +512,7 @@ fun MultipointScreen(
                                         )
                                     ) {
                                         Text(
-                                            text = if (phone.isAudioActive) "Aktif Ses" else if (phone.isConnected) "Bağlı" else "Kayıtlı",
+                                            text = if (phone.isAudioActive) stringResource(R.string.multipoint_audio_active) else if (phone.isConnected) stringResource(R.string.connected) else stringResource(R.string.saved),
                                             color = if (phone.isAudioActive) SuccessGreen else if (phone.isConnected) theme.primary else TextTertiary,
                                             fontSize = 10.sp,
                                             fontWeight = FontWeight.Bold,
@@ -540,13 +544,13 @@ fun MultipointScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Column {
                             Text(
-                                text = "Bu Telefonun Eşleşmeleri (yerel)",
+                                text = stringResource(R.string.multipoint_local_pairings),
                                 color = TextPrimary,
                                 fontSize = 13.sp,
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = "Kulaklığın çoklu bağlantı listesi değildir; yalnızca bu cihazda kayıtlı eşleşmeler.",
+                                text = stringResource(R.string.multipoint_local_pairings_detail),
                                 color = TextTertiary,
                                 fontSize = 10.sp
                             )
@@ -594,7 +598,7 @@ fun MultipointScreen(
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "LDAC ve Çift Cihaz Uyumluluğu",
+                        text = stringResource(R.string.multipoint_ldac_title),
                         color = WarningAmber,
                         fontWeight = FontWeight.Bold,
                         fontSize = 13.sp
@@ -602,7 +606,7 @@ fun MultipointScreen(
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = "Donanım bant genişliği sınırı nedeniyle LDAC açıkken çift cihaz bağlantısı AAC codec'ine düşebilir. En yüksek 990 kbps LDAC kalitesi için tek cihaz bağlantısı tavsiye edilir.",
+                    text = stringResource(R.string.multipoint_ldac_detail),
                     color = TextSecondary,
                     fontSize = 11.sp
                 )

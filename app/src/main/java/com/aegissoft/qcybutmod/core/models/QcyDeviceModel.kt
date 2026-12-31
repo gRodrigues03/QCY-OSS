@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.models
 
+import com.aegissoft.qcybutmod.R
 data class QcyBatteryInfo(
     val leftLevel: Int = -1,
     val isLeftCharging: Boolean = false,
@@ -13,18 +14,18 @@ data class QcyBatteryInfo(
         get() = leftLevel in 0..100 || rightLevel in 0..100 || caseLevel in 0..100 || systemLevel in 0..100
 }
 
-enum class AncMode(val id: Int, val title: String) {
-    OFF(0, "Normal (Kapalı)"),
-    ANC(1, "Gürültü Engelleme"),
-    TRANSPARENCY(2, "Şeffaf Mod")
+enum class AncMode(val id: Int, val titleRes: Int) {
+    OFF(0, R.string.anc_mode_off),
+    ANC(1, R.string.anc_mode_anc),
+    TRANSPARENCY(2, R.string.anc_mode_transparency)
 }
 
-enum class AncSubScene(val id: Int, val title: String) {
-    ADAPTIVE(5, "Adaptif"),
-    INDOOR(1, "İç Mekan"),
-    COMMUTE(2, "Yolculuk"),
-    NOISY(3, "Kalabalık"),
-    ANTI_WIND(4, "Rüzgar Önleme")
+enum class AncSubScene(val id: Int, val titleRes: Int) {
+    ADAPTIVE(5, R.string.scene_adaptive),
+    INDOOR(1, R.string.scene_indoor),
+    COMMUTE(2, R.string.scene_commute),
+    NOISY(3, R.string.scene_noisy),
+    ANTI_WIND(4, R.string.scene_anti_wind)
 }
 
 data class QcyDeviceState(
@@ -81,15 +82,15 @@ object GestureFunctions {
     const val REJECT_CALL = 9
     const val ANC_TOGGLE = 11 // Official melobuds_pro_19786_panel.json cmd="11" (0x0B) for ANC mode
 
-    val functionList = listOf(
-        NONE to "İşlevsiz",
-        PLAY_PAUSE to "Oynat / Duraklat",
-        NEXT_TRACK to "Sonraki Parça",
-        PREV_TRACK to "Önceki Parça",
-        VOLUME_UP to "Ses Aç (+)",
-        VOLUME_DOWN to "Ses Kıs (-)",
-        ANC_TOGGLE to "ANC / Şeffaf Geçişi",
-        GAME_MODE to "Oyun Modu (Düşük Gecikme)",
-        VOICE_ASSISTANT to "Sesli Asistan"
+    val functionList = mapOf(
+        NONE to R.string.gesture_no_action,
+        PLAY_PAUSE to R.string.gesture_play_pause,
+        NEXT_TRACK to R.string.gesture_next_track,
+        PREV_TRACK to R.string.gesture_previous_track,
+        VOLUME_UP to R.string.gesture_volume_up,
+        VOLUME_DOWN to R.string.gesture_volume_down,
+        ANC_TOGGLE to R.string.gesture_toggle_anc,
+        GAME_MODE to R.string.feature_game_mode,
+        VOICE_ASSISTANT to R.string.gesture_voice_assistant
     )
 }

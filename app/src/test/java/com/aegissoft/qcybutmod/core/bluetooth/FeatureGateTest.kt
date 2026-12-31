@@ -8,7 +8,7 @@ import org.junit.Test
 class FeatureGateTest {
 
     private val sampleFeatures = listOf(
-        "ANC modu", "Oyun modu", "LDAC codec", "Uyum testi", "Dokunma hareketi"
+        "Noise Control", "Game Mode", "LDAC", "Fit Test", "Touch Controls"
     )
 
     @Test
@@ -24,18 +24,11 @@ class FeatureGateTest {
     }
 
     @Test
-    fun blockedReasonStartsWithConnectionMessage() {
+    fun blockedResultIdentifiesTheFeature() {
         val state = QcyDeviceState(isConnected = false)
         sampleFeatures.forEach { feature ->
             val result = FeatureGate.requireConnected(state, feature) as FeatureGate.GateResult.Blocked
-            assertTrue(
-                "Reason must start with the connection warning",
-                result.reason.startsWith("Kulaklık bağlı değil")
-            )
-            assertTrue(
-                "Reason must include the blocked feature name",
-                result.reason.contains(feature)
-            )
+            assertEquals(feature, result.feature)
         }
     }
 

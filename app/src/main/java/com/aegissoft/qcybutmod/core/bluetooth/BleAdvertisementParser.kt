@@ -100,7 +100,7 @@ object BleAdvertisementParser {
             val vendorId = guessVendorIdFromName(safeName)
             val info = ProductDatabase.getProduct(vendorId)
             return DiscoveredQcyDevice(
-                deviceName = if (info.title.isNotEmpty() && !info.title.startsWith("QCY Aygıtı")) info.title else safeName,
+                deviceName = if (info.title.isNotEmpty() && !info.title.startsWith(ProductDatabase.UNKNOWN_DEVICE_PREFIX)) info.title else safeName,
                 bleAddress = device.address,
                 classicMac = null,
                 vendorId = vendorId,
@@ -130,13 +130,13 @@ object BleAdvertisementParser {
         val vendorId = (vidHigh shl 8) or vidLow
 
         var productInfo = ProductDatabase.getProduct(vendorId)
-        var vendorKnown = productInfo.title.isNotEmpty() && !productInfo.title.startsWith("QCY Aygıtı")
+        var vendorKnown = productInfo.title.isNotEmpty() && !productInfo.title.startsWith(ProductDatabase.UNKNOWN_DEVICE_PREFIX)
         val finalVendorId = if (vendorKnown) {
             vendorId
         } else {
             val altVendorId = (vidLow shl 8) or vidHigh
             val altProduct = ProductDatabase.getProduct(altVendorId)
-            if (altProduct.title.isNotEmpty() && !altProduct.title.startsWith("QCY Aygıtı")) {
+            if (altProduct.title.isNotEmpty() && !altProduct.title.startsWith(ProductDatabase.UNKNOWN_DEVICE_PREFIX)) {
                 productInfo = altProduct
                 vendorKnown = true
                 altVendorId
@@ -201,7 +201,7 @@ object BleAdvertisementParser {
             }
         } else null
 
-        val displayName = if (productInfo.title.isNotEmpty() && !productInfo.title.startsWith("QCY Aygıtı")) {
+        val displayName = if (productInfo.title.isNotEmpty() && !productInfo.title.startsWith(ProductDatabase.UNKNOWN_DEVICE_PREFIX)) {
             productInfo.title
         } else {
             rawDeviceName

@@ -1,6 +1,7 @@
 package com.aegissoft.qcybutmod.core.audio
 
 import android.speech.tts.TextToSpeech
+import com.aegissoft.qcybutmod.R
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -56,6 +57,6 @@ class TtsInstallIntentTest {
     @Test
     fun guidanceHasThreeLines() {
         assertEquals(3, FemaleVoiceInstaller.guidance.size)
-        assertTrue(FemaleVoiceInstaller.guidance[1].contains("Türkçe"))
+        assertEquals(R.string.voice_install_data, FemaleVoiceInstaller.guidance[1])
     }
 }

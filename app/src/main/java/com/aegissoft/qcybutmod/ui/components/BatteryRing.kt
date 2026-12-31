@@ -1,5 +1,7 @@
 package com.aegissoft.qcybutmod.ui.components
 
+import com.aegissoft.qcybutmod.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -103,7 +105,7 @@ fun BatteryRing(
                             fontWeight = FontWeight.Bold
                         )
                         Text(
-                            text = "%",
+                            text = stringResource(R.string.percent_symbol),
                             color = TextSecondary,
                             fontSize = 10.sp
                         )
@@ -111,14 +113,14 @@ fun BatteryRing(
                     if (isCharging) {
                         Icon(
                             imageVector = Icons.Rounded.Bolt,
-                            contentDescription = "Şarj",
+                            contentDescription = stringResource(R.string.charging),
                             tint = ChargingGold,
                             modifier = Modifier.size(12.dp)
                         )
                     }
                 } else {
                     Text(
-                        text = "--",
+                        text = stringResource(R.string.value_unavailable),
                         color = TextTertiary,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium

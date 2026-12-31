@@ -1,6 +1,7 @@
 package com.aegissoft.qcybutmod.core.utils
 
 import android.content.Context
+import com.aegissoft.qcybutmod.R
 import android.util.Log
 import java.io.File
 import java.io.FileWriter
@@ -58,12 +59,12 @@ object AegisLogger {
         writeLine("E", tag, msg, tr)
     }
 
-    fun getLogText(): String {
-        val file = logFile ?: return "Log dosyası hazır değil"
+    fun getLogText(context: Context): String {
+        val file = logFile ?: return context.getString(R.string.log_file_unavailable)
         return try {
-            if (file.exists()) file.readText() else "Log dosyası boş"
+            if (file.exists()) file.readText() else context.getString(R.string.log_file_empty)
         } catch (e: Exception) {
-            "Log okunamadı: ${e.message}"
+            context.getString(R.string.log_file_read_error, e.localizedMessage.orEmpty())
         }
     }
 

@@ -1,5 +1,6 @@
 package com.aegissoft.qcybutmod.core.translate
 
+import com.aegissoft.qcybutmod.R
 import android.content.Context
 import android.content.Intent
 import android.media.AudioDeviceInfo
@@ -13,9 +14,9 @@ import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
 
-enum class MicSource(val title: String, val description: String) {
-    PHONE_MIC("Telefon Mikrofonu", "Karşıdaki konuşmacıyı dinlemek için telefon mikrofonunu kullanır"),
-    HEADSET_MIC("Kulaklık Mikrofonu", "Kendi sesinizi kulaklık üzerinden dinlemek için Bluetooth SCO kullanır")
+enum class MicSource {
+    PHONE_MIC,
+    HEADSET_MIC
 }
 
 interface SpeechInputListener {
@@ -127,7 +128,7 @@ class SpeechInput(private val context: Context) {
     private fun startInternalRecognizer() {
         if (!SpeechRecognizer.isRecognitionAvailable(context)) {
             Log.e(TAG, "Speech recognition is not available on this device")
-            listener?.onError(-1, "Cihazda ses tanıma hizmeti bulunamadı")
+            listener?.onError(-1, context.getString(R.string.speech_unavailable))
             return
         }
 
@@ -166,7 +167,7 @@ class SpeechInput(private val context: Context) {
             Log.e(TAG, "Failed to start SpeechRecognizer", e)
             isListening = false
             listener?.onStateChanged(false)
-            listener?.onError(-2, e.localizedMessage ?: "Ses tanıma başlatılamadı")
+            listener?.onError(-2, e.localizedMessage ?: context.getString(R.string.speech_start_failed))
         }
     }
 
@@ -207,14 +208,14 @@ class SpeechInput(private val context: Context) {
 
         override fun onError(error: Int) {
             val message = when (error) {
-                SpeechRecognizer.ERROR_NO_MATCH -> "Ses anlaşılamadı"
-                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> "Ses zaman aşımı"
-                SpeechRecognizer.ERROR_NETWORK -> "Ağ bağlantı hatası"
-                SpeechRecognizer.ERROR_AUDIO -> "Mikrofon kayıt hatası"
-                SpeechRecognizer.ERROR_SERVER -> "Sunucu hatası"
-                SpeechRecognizer.ERROR_CLIENT -> "İstemci hatası"
-                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Mikrofon izni gerekli"
-                else -> "Ses tanıma hatası ($error)"
+                SpeechRecognizer.ERROR_NO_MATCH -> context.getString(R.string.speech_no_match)
+                SpeechRecognizer.ERROR_SPEECH_TIMEOUT -> context.getString(R.string.speech_timeout)
+                SpeechRecognizer.ERROR_NETWORK -> context.getString(R.string.speech_network_error)
+                SpeechRecognizer.ERROR_AUDIO -> context.getString(R.string.speech_audio_error)
+                SpeechRecognizer.ERROR_SERVER -> context.getString(R.string.speech_server_error)
+                SpeechRecognizer.ERROR_CLIENT -> context.getString(R.string.speech_client_error)
+                SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> context.getString(R.string.mic_permission_required)
+                else -> context.getString(R.string.speech_error, error)
             }
             Log.w(TAG, "SpeechRecognizer error: $error ($message)")
 

@@ -16,6 +16,7 @@ data class ProductInfo(
 )
 
 object ProductDatabase {
+    const val UNKNOWN_DEVICE_PREFIX = "QCY Device"
     private val memoryDb = HashMap<Int, ProductInfo>()
 
     // Manuel model seçimi: null=otomatik algılama, 0=Genel QCY Aygıtı (bilinmeyen yol)
@@ -73,7 +74,7 @@ object ProductDatabase {
     }
 
     fun getProduct(vendorId: Int): ProductInfo {
-        return memoryDb[vendorId] ?: ProductInfo(vendorId, "QCY Aygıtı (0x${vendorId.toString(16).uppercase()})", "")
+        return memoryDb[vendorId] ?: ProductInfo(vendorId, "${UNKNOWN_DEVICE_PREFIX} (0x${vendorId.toString(16).uppercase()})", "")
     }
 
     fun findProductByName(name: String): ProductInfo? {
