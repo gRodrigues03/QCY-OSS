@@ -6,20 +6,20 @@ QCY OSS is an Android companion app for supported QCY Bluetooth audio devices. T
 
 - This repository has one Gradle module, `:app`. UI code uses Kotlin, Jetpack Compose Material 3, and Navigation Compose. The app targets API 37, compiles against Android SDK 37.2, and supports API 26 and later.
 - Use the checked-in Gradle wrapper with a JDK compatible with the project’s Java 17 toolchain. Run `./gradlew :app:assembleDebug :app:testDebugUnitTest` from the repository root. On Windows, use `gradlew.bat`.
-- Keep **QCY OSS** in user-facing names. Preserve the current namespace and application ID (`com.aegissoft.qcybutmod`, with `.debug` for debug builds) unless a package migration is explicitly requested. Package IDs, saved preferences, notification channels, and intent actions are compatibility identifiers.
+- Keep **QCY OSS** in user-facing names. Preserve the current namespace and application ID (`com.rdrgs.qcyoss`, with `.debug` for debug builds) unless a package migration is explicitly requested. Package IDs, saved preferences, notification channels, and intent actions are compatibility identifiers.
 - Keep user-facing copy in English in `app/src/main/res/values/strings.xml`. Put visible names there and use descriptive resource IDs. Keep source comments and current documentation in English.
 
 ## Where to work
 
 | Area | Location under `app/src/main` |
 | --- | --- |
-| Navigation, permissions, and theme preferences | `java/com/aegissoft/qcybutmod/ui/MainActivity.kt` |
-| Compose screens, reusable UI, and theme | `java/com/aegissoft/qcybutmod/ui/{screens,components,theme}` |
-| BLE connection, GATT commands, and state reconciliation | `java/com/aegissoft/qcybutmod/core/bluetooth` |
-| Device capabilities and model metadata | `java/com/aegissoft/qcybutmod/core/models` and `res/raw/products.json` |
-| EQ, earbud locator, and fit test | `java/com/aegissoft/qcybutmod/core/audio` |
-| Panel cache and diagnostics | `java/com/aegissoft/qcybutmod/core/{net,utils}` |
-| Quick Settings tile and connection notification | `java/com/aegissoft/qcybutmod/core/service` |
+| Navigation, permissions, and theme preferences | `java/com/rdrgs/qcyoss/ui/MainActivity.kt` |
+| Compose screens, reusable UI, and theme | `java/com/rdrgs/qcyoss/ui/{screens,components,theme}` |
+| BLE connection, GATT commands, and state reconciliation | `java/com/rdrgs/qcyoss/core/bluetooth` |
+| Device capabilities and model metadata | `java/com/rdrgs/qcyoss/core/models` and `res/raw/products.json` |
+| EQ, earbud locator, and fit test | `java/com/rdrgs/qcyoss/core/audio` |
+| Panel cache and diagnostics | `java/com/rdrgs/qcyoss/core/{net,utils}` |
+| Quick Settings tile and connection notification | `java/com/rdrgs/qcyoss/core/service` |
 
 JVM tests live under `app/src/test`. Check [PROJECT.md](PROJECT.md) for protocol and implementation notes. [ADB_LIVE_TEST_NOTES.md](ADB_LIVE_TEST_NOTES.md) records historical observations.
 

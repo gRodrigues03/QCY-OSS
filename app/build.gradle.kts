@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-  namespace = "com.aegissoft.qcybutmod"
+  namespace = "com.rdrgs.qcyoss"
   compileSdk {
     version = release(37) {
       minorApiLevel = 2
@@ -12,7 +12,7 @@ android {
   }
 
   defaultConfig {
-    applicationId = "com.aegissoft.qcybutmod"
+    applicationId = "com.rdrgs.qcyoss"
     minSdk = 26
     targetSdk = 37
     versionCode = 200
